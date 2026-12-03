@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-02",
+  "php_checks": 323,
+  "php_suites": [
+    {
+      "name": "unit.php",
+      "exit": 0,
+      "passed": 52
+    },
+    {
+      "name": "workflow.php",
+      "exit": 0,
+      "passed": 36
+    },
+    {
+      "name": "matching.php",
+      "exit": 0,
+      "passed": 42
+    },
+    {
+      "name": "api_requests.php",
+      "exit": 0,
+      "passed": 14
+    },
+    {
+      "name": "api_health.php",
+      "exit": 0,
+      "passed": 15
+    },
+    {
+      "name": "api_admin.php",
+      "exit": 0,
+      "passed": 9
+    },
+    {
+      "name": "hospital_review.php",
+      "exit": 0,
+      "passed": 10
+    },
+    {
+      "name": "reports.php",
+      "exit": 0,
+      "passed": 13
+    },
+    {
+      "name": "donor_map.php",
+      "exit": 0,
+      "passed": 10
+    },
+    {
+      "name": "location_sharing.php",
+      "exit": 0,
+      "passed": 8
+    },
+    {
+      "name": "auth_design.php",
+      "exit": 0,
+      "passed": 13
+    },
+    {
+      "name": "hospital_api.php",
+      "exit": 0,
+      "passed": 45
+    },
+    {
+      "name": "institutions.php",
+      "exit": 0,
+      "passed": 18
+    },
+    {
+      "name": "api_create.php",
+      "exit": 0,
+      "passed": 21
+    },
+    {
+      "name": "mysql_integration.php",
+      "exit": 0,
+      "passed": 10
+    },
+    {
+      "name": "mysql_integration.php legacy",
+      "exit": 0,
+      "passed": 7
+    }
+  ],
+  "live_http_checks": 25,
+  "frontend": {
+    "legacy_checks": 13,
+    "admin_assertions": 6,
+    "role_assertions": 8,
+    "footer_assertions": 33,
+    "session_scenarios": 5
+  },
+  "qa_databases_remaining": 0,
+  "limitations": [
+    "Actual Email/SMS delivery not configured; OTP remains academic demo.",
+    "No production deployment or Android/iOS application has been completed.",
+    "These checks do not certify all real-device/browser or concurrent-user behavior."
+  ]
+}

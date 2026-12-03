@@ -1,0 +1,27 @@
+/* One footer and one navigation treatment for every phase and live screen. */
+(() => {
+    const paths={public:'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',details:'M5 3h14v18H5Zm4 5h6m-6 4h6m-6 4h4',create:'M12 5v14M5 12h14',alerts:'M6 8a6 6 0 0 1 12 0c0 6 3 7 3 9H3c0-2 3-3 3-9m4 13h4',account:'M4 21a8 8 0 0 1 16 0M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',institutions:'m2 9 10-6 10 6M4 10h16M6 10v8m6-8v8m6-8v8M3 21h18',history:'M3 12a9 9 0 1 0 3-7M3 3v6h6m3-3v6l4 2',stock:'M3 7h18v14H3Zm-1-4h20v4H2Zm7 8h6',reports:'M4 3h16v18H4Zm4 14v-4m4 4V7m4 10v-7'};
+    const svg=route=>`<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[route]||paths[route==='admin'?'public':route==='verification'||route==='hospital'?'institutions':'details']}"/></svg>`;
+    function normalize(){
+        app.querySelectorAll('.public-footer').forEach(node=>node.remove());
+        let footer=app.querySelector(':scope>.app-footer');
+        if(!footer){footer=document.createElement('footer');footer.className='app-footer';footer.innerHTML='<span class="app-footer-brand"><span aria-hidden="true">+</span>BloodBridge BD</span><span>Find blood. Give blood. Stay connected.</span>';app.append(footer);}
+        const auth=['login','register','otp'].includes(screen);
+        const bars=[...app.querySelectorAll('.bottom')];let bottom=bars.shift();bars.forEach(node=>node.remove());
+        if(auth){bottom?.remove();app.classList.remove('has-bottom-navigation');return;}
+        if(!bottom){bottom=document.createElement('nav');bottom.className='bottom';app.append(bottom);}
+        bottom.setAttribute('aria-label','Main navigation');
+        const routes=nav(),signature=JSON.stringify([screen,routes]);
+        if(bottom.dataset.footerSignature!==signature||[...bottom.querySelectorAll('button')].some(b=>b.querySelectorAll('.nav-icon').length!==1)){
+            bottom.replaceChildren(...routes.map(([label,route])=>{const b=document.createElement('button');b.type='button';b.dataset.go=route;b.dataset.iconReady='1';b.className=screen===route?'active':'';if(screen===route)b.setAttribute('aria-current','page');b.innerHTML='<span class="nav-icon" data-vector="1" aria-hidden="true">'+svg(route)+'</span>';const text=document.createElement('span');text.className='bottom-label';text.textContent=label;b.append(text);return b;}));
+            bottom.dataset.footerSignature=signature;
+        }
+        if(bottom.parentElement!==app||app.lastElementChild!==bottom)app.append(bottom);
+        if(footer.nextElementSibling!==bottom)app.insertBefore(footer,bottom);
+        app.classList.add('has-bottom-navigation');
+    }
+    const before=render;render=function(){before();normalize();};
+    // Asynchronous account/approval loaders can replace a complete shell.
+    new MutationObserver(normalize).observe(app,{childList:true,subtree:true});
+    normalize();
+})();

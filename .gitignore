@@ -1,0 +1,28 @@
+# File purpose: Keeps local credentials, dependencies, and runtime artifacts out of version control.
+# macOS and editor files
+.DS_Store
+.idea/
+.vscode/
+
+# Local configuration and secrets
+config/database.local.php
+.env
+.env.*
+!.env.example
+
+# Runtime files
+*.log
+logs/
+tmp/
+
+# Local database backups
+*.sql.gz
+*.dump
+
+# Dependencies, if added later
+vendor/
+!assets/vendor/
+!assets/vendor/leaflet/
+!assets/vendor/leaflet/leaflet.css
+!assets/vendor/leaflet/leaflet.js
+node_modules/

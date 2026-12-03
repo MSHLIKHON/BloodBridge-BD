@@ -1,0 +1,38 @@
+/* Keep wide report content inside its own scroller, never the page grid. */
+.shell,.main,.public-main,.grid,.fields,.card,.record,.login-form{min-width:0}
+.grid>*,.fields>*,.row>*,.donor-identity>*,.profile-fact>div{min-width:0}
+.card,.record,.main p,.public-main p{overflow-wrap:anywhere}
+input,select,textarea{max-width:100%;min-width:0}
+.report-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;border:1px solid var(--line);border-radius:12px}
+.report-scroll table{border-collapse:collapse;min-width:640px;width:100%}
+.report-scroll th,.report-scroll td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);max-width:320px;overflow-wrap:anywhere}
+.report-scroll th{background:#f4f6fa;white-space:nowrap}
+.report-scroll:focus-visible{outline:3px solid #517fe0;outline-offset:3px}
+#nearby-map{isolation:isolate;z-index:0;max-width:100%}
+.form-error:not(:empty),.review-error:not(:empty),#live-create-error:not(:empty){padding:14px 16px;border:1px solid #f2c1cd;border-radius:12px;background:#fff3f6;color:#a31d40;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+@media(max-width:760px){
+    .app{min-height:100dvh}
+    .main,.public-main{padding-left:16px;padding-right:16px}
+    .main{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+    .main .row,.main .row.between{flex-wrap:wrap;gap:12px}
+    .main .row>.btn,.main form .row>a.btn{flex:1 1 140px;text-align:center}
+    .main .stats{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+    .main .card{padding:20px 16px}
+    .main h1{font-size:clamp(28px,8vw,36px);letter-spacing:-1px}
+    input,select,textarea{font-size:16px;min-height:44px}
+    input[type=checkbox],input[type=radio]{min-height:20px;min-width:20px;flex-shrink:0}
+    .btn,.contact-link,.portal-switch button,.public-nav .auth-out{min-height:44px}
+    .btn{white-space:normal;overflow-wrap:anywhere}
+    .bottom{padding-bottom:max(12px,env(safe-area-inset-bottom));gap:2px}
+    .bottom button{min-height:48px;line-height:1.3;overflow-wrap:anywhere}
+    #nearby-map{height: min(440px,60dvh)!important;min-height:260px}
+    .leaflet-popup-content{max-width:230px;overflow-wrap:anywhere}
+    .leaflet-container a.leaflet-popup-close-button{width:32px;height:32px;font-size:26px}
+    .login-form{padding:24px 18px}
+}
+@media(max-width:420px){
+    .public-search .public-filters,.main .fields{grid-template-columns:minmax(0,1fr)}
+    .public-nav .auth-actions{flex-wrap:wrap;justify-content:flex-end}
+    .donor-identity{align-items:flex-start}
+    .portrait{width:58px;height:58px}
+}

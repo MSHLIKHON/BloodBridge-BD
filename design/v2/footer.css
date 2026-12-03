@@ -1,0 +1,20 @@
+.app{display:flex;flex-direction:column;min-height:100dvh}
+.app>.shell{flex:1;min-height:0}
+.app>.public-main{width:100%;flex:1}
+.app>.app-footer{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;margin-top:auto;padding:22px 28px;border-top:1px solid var(--line);background:#fff;color:var(--muted);font-size:13px;line-height:1.5}
+.app-footer-brand{display:inline-flex;align-items:center;gap:9px;font-weight:700;color:var(--ink);white-space:nowrap}
+.app-footer-brand>span{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--soft);color:var(--red);font-size:20px}
+.app>.bottom{display:none}
+@media(max-width:760px){
+ .app.has-bottom-navigation{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+ .app .main{padding-bottom:28px}
+ .app>.app-footer{padding:20px 16px;flex-direction:column;align-items:flex-start;font-size:12px;gap:7px}
+ .app>.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:1440px;z-index:100;height:calc(78px + env(safe-area-inset-bottom,0px));padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));gap:3px;border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;background:#fff;box-shadow:0 -5px 24px #24354b12}
+ .app>.bottom button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:48px;padding:4px 2px;border:0;background:transparent;color:#667187;font-size:10px;line-height:1.25;font-weight:600;border-radius:12px}
+ .app>.bottom button.active,.app>.bottom button[aria-current=page]{background:var(--soft);color:var(--red)}
+ .app>.bottom .nav-icon{display:inline-flex;margin:0;min-width:0;line-height:1}
+ .app>.bottom .bottom-label{max-width:100%;overflow-wrap:anywhere}
+}
+.mobile-mode.has-bottom-navigation{padding-bottom:0}
+.mobile-mode>.app-footer{padding:20px 16px;flex-direction:column;align-items:flex-start;font-size:12px;gap:7px}
+.mobile-mode>.bottom{position:sticky;bottom:0;left:auto;transform:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;height:auto;border-radius:18px 18px 0 0;background:#fff;z-index:100}

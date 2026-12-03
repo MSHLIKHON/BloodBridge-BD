@@ -1,0 +1,69 @@
+<?php
+declare(strict_types=1);
+
+function migrate_institutions(PDO $pdo):void {
+    $pdo->exec("CREATE TABLE IF NOT EXISTS institutions (
+      id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,name VARCHAR(160) NOT NULL,
+      kind ENUM('University','Organization') NOT NULL DEFAULT 'University',
+      status ENUM('Active','Suspended') NOT NULL DEFAULT 'Active',
+      reference VARCHAR(255) NOT NULL,created_by INT UNSIGNED NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,UNIQUE KEY unique_institution(name)
+    ) ENGINE=InnoDB");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS institution_memberships (
+      id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,institution_id INT UNSIGNED NOT NULL,
+      user_id INT UNSIGNED NOT NULL,member_role ENUM('Student','Member','Administrator') NOT NULL,
+      status ENUM('Pending','Approved','Rejected') NOT NULL DEFAULT 'Pending',
+      student_reference VARCHAR(120) NULL,review_note VARCHAR(500) NULL,reviewed_by INT UNSIGNED NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,UNIQUE KEY one_membership(institution_id,user_id),
+      FOREIGN KEY(institution_id) REFERENCES institutions(id),FOREIGN KEY(user_id) REFERENCES users(id)
+    ) ENGINE=InnoDB");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS directory_preferences (
+      user_id INT UNSIGNED PRIMARY KEY,is_public TINYINT(1) NOT NULL DEFAULT 0,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      FOREIGN KEY(user_id) REFERENCES users(id)
+    ) ENGINE=InnoDB");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS institution_clubs (
+      club_id INT UNSIGNED PRIMARY KEY,institution_id INT UNSIGNED NOT NULL,
+      linked_by INT UNSIGNED NOT NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY(club_id) REFERENCES clubs(id),FOREIGN KEY(institution_id) REFERENCES institutions(id)
+    ) ENGINE=InnoDB");
+    foreach(['contact_public','whatsapp_enabled'] as $column){
+        $check=bb_one($pdo,'SELECT COUNT(*) AS n FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=\'directory_preferences\' AND COLUMN_NAME=?',[$column]);
+        if(!(int)$check['n'])$pdo->exec('ALTER TABLE directory_preferences ADD COLUMN '.$column.' TINYINT(1) NOT NULL DEFAULT 0');
+    }
+}
+function directory_contact(?string $phone,bool $consent,bool $whatsapp):?array {
+    if(!$consent)return null;
+    $phone=preg_replace('/[\s()-]/','',$phone??'');
+    if(!preg_match('/^(?:\+?88)?(01[3-9][0-9]{8})$/',$phone,$m))return null;
+    return ['number'=>'+88'.$m[1],'whatsapp'=>$whatsapp];
+}
+function institution_admin(PDO $pdo,array $actor,int $institution):bool {
+    if($actor['role']==='admin')return true;
+    return personal_account($actor) && bb_one($pdo,"SELECT m.id FROM institution_memberships m JOIN institutions i ON i.id=m.institution_id WHERE m.user_id=? AND m.institution_id=? AND m.member_role='Administrator' AND m.status='Approved' AND i.status='Active'",[$actor['id'],$institution])!==null;
+}
+function institution_join(PDO $pdo,array $actor,int $institution,string $reference):void {
+    if(!personal_account($actor))throw new DomainException('Use a personal account to join an institution.');
+    if(strlen($reference)<2 || strlen($reference)>120)throw new DomainException('Enter a student or membership reference within 120 characters.');
+    bb_transaction($pdo,function()use($pdo,$actor,$institution,$reference):void {
+        $i=bb_one($pdo,"SELECT * FROM institutions WHERE id=? AND status='Active' FOR UPDATE",[$institution]);
+        if(!$i)throw new DomainException('Institution unavailable.');
+        if(bb_one($pdo,'SELECT id FROM institution_memberships WHERE institution_id=? AND user_id=?',[$institution,$actor['id']]))throw new DomainException('A membership already exists. Contact your reviewer to resolve it.');
+        bb_exec($pdo,"INSERT INTO institution_memberships(institution_id,user_id,member_role,student_reference) VALUES(?,?,?,?)",[$institution,$actor['id'],$i['kind']==='University'?'Student':'Member',$reference]);
+        audit_log($pdo,(int)$actor['id'],'Request institution membership','Institution',$institution,'Pending verification');
+        notify_admins($pdo,'Institution membership pending','A new membership request needs verification.','design/v2/index.html?live=1');
+        foreach(bb_all($pdo,"SELECT u.id FROM institution_memberships m JOIN users u ON u.id=m.user_id WHERE m.institution_id=? AND m.member_role='Administrator' AND m.status='Approved' AND u.account_status='Active'",[$institution])as $reviewer)create_notification($pdo,(int)$reviewer['id'],'Student membership pending','A new membership request needs verification.','design/v2/index.html?live=1','Account');
+    });
+}
+function institution_review(PDO $pdo,array $actor,int $membership,string $decision,string $note):void {
+    if(!in_array($decision,['Approved','Rejected'],true)||trim($note)===''||strlen($note)>500)throw new DomainException('Choose a decision and record a reason.');
+    bb_transaction($pdo,function()use($pdo,$actor,$membership,$decision,$note):void {
+        $m=bb_one($pdo,'SELECT * FROM institution_memberships WHERE id=? FOR UPDATE',[$membership]);
+        if(!$m || !institution_admin($pdo,$actor,(int)$m['institution_id']))throw new DomainException('You cannot review this institution.');
+        if((int)$m['user_id']===(int)$actor['id'])throw new DomainException('You cannot approve your own membership.');
+        if($m['member_role']==='Administrator' && $actor['role']!=='admin')throw new DomainException('Only the central administrator can manage university administrators.');
+        bb_exec($pdo,'UPDATE institution_memberships SET status=?,review_note=?,reviewed_by=? WHERE id=?',[$decision,$note,$actor['id'],$membership]);
+        audit_log($pdo,(int)$actor['id'],'Review institution membership','InstitutionMembership',$membership,$decision);
+        create_notification($pdo,(int)$m['user_id'],'Institution membership updated','Your institution membership is now '.$decision.'.','design/v2/index.html?live=1','Account');
+    });
+}

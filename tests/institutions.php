@@ -1,0 +1,47 @@
+<?php
+declare(strict_types=1);
+if(PHP_SAPI!=='cli')exit('CLI only');
+$name='bb_qa_'.bin2hex(random_bytes(6));putenv('BLOODBRIDGE_DB_NAME='.$name);
+require_once __DIR__.'/../includes/auth.php';
+require_once __DIR__.'/../includes/institutions.php';
+$created=false;$failed=false;
+function org_check(bool $ok,string $label):void{if(!$ok)throw new RuntimeException('FAIL: '.$label);echo 'PASS: '.$label.PHP_EOL;}
+function org_denied(callable $work):bool{try{$work();return false;}catch(DomainException $e){return true;}}
+try{
+    $server=db(true);if($server->query('SELECT COUNT(*) FROM information_schema.SCHEMATA WHERE SCHEMA_NAME='.$server->quote($name))->fetchColumn())throw new RuntimeException('Refusing existing QA database');
+    $server->exec('CREATE DATABASE `'.$name.'`');$created=true;
+    $_SERVER['REQUEST_METHOD']='POST';$_SERVER['REMOTE_ADDR']='127.0.0.1';$_POST=['csrf_token'=>csrf_token()];ob_start();require __DIR__.'/../setup.php';ob_end_clean();
+    if(!$success)throw new RuntimeException('QA setup failed');
+    $pdo=db();migrate_institutions($pdo);migrate_institutions($pdo);
+    org_check(true,'Migration repeatable');
+    org_check(directory_contact('01712345678',false,true)===null,'Contact hidden without explicit consent');
+    org_check(directory_contact('invalid phone',true,true)===null,'Invalid contact number rejected');
+    org_check(directory_contact('01712345678',true,true)['number']==='+8801712345678','Local number normalized for SMS/WhatsApp');
+    org_check(directory_contact('+8801712345678',true,false)['whatsapp']===false,'SMS-only donor does not enable WhatsApp');
+    $admin=bb_one($pdo,"SELECT * FROM users WHERE email='admin@bloodbridge.test'");$student=bb_one($pdo,"SELECT * FROM users WHERE email='donor@bloodbridge.test'");$coordinator=bb_one($pdo,"SELECT * FROM users WHERE email='seeker@bloodbridge.test'");$other=bb_one($pdo,"SELECT * FROM users WHERE email='donor2@bloodbridge.test'");$hospital=bb_one($pdo,"SELECT * FROM users WHERE email='hospital@bloodbridge.test'");
+    foreach(['University A','University B']as $n)bb_exec($pdo,"INSERT INTO institutions(name,reference,created_by) VALUES(?,'QA evidence',?)",[$n,$admin['id']]);
+    $a=(int)$pdo->query("SELECT id FROM institutions WHERE name='University A'")->fetchColumn();$b=(int)$pdo->query("SELECT id FROM institutions WHERE name='University B'")->fetchColumn();
+    institution_join($pdo,$student,$a,'STUDENT-QA');
+    $membership=bb_one($pdo,'SELECT * FROM institution_memberships WHERE user_id=?',[$student['id']]);
+    org_check($membership['status']==='Pending'&&$membership['member_role']==='Student','Self-enrollment creates pending student only');
+    org_check(!institution_admin($pdo,$student,$a),'Student gets no admin privilege');
+    org_check(org_denied(fn()=>institution_review($pdo,$student,(int)$membership['id'],'Approved','Self approval')),'Self approval denied');
+    org_check(org_denied(fn()=>institution_join($pdo,$student,$a,'Duplicate')),'Duplicate enrollment denied');
+    org_check(org_denied(fn()=>institution_join($pdo,$hospital,$a,'Hospital')),'Hospital cannot become student');
+    bb_exec($pdo,"INSERT INTO institution_memberships(institution_id,user_id,member_role,status) VALUES(?,?,'Administrator','Approved')",[$a,$coordinator['id']]);
+    $adminMembership=(int)$pdo->lastInsertId();
+    org_check(institution_admin($pdo,$coordinator,$a)&&!institution_admin($pdo,$coordinator,$b),'Administrator scoped to one institution');
+    institution_review($pdo,$coordinator,(int)$membership['id'],'Approved','Student reference checked');
+    org_check(bb_one($pdo,'SELECT status FROM institution_memberships WHERE id=?',[$membership['id']])['status']==='Approved','University admin approves student');
+    institution_join($pdo,$other,$b,'OTHER-QA');$otherMembership=(int)$pdo->lastInsertId();
+    org_check(org_denied(fn()=>institution_review($pdo,$coordinator,$otherMembership,'Approved','Wrong university')),'Cross-institution review denied');
+    org_check(org_denied(fn()=>institution_review($pdo,$coordinator,$adminMembership,'Rejected','Own privilege')),'University admin cannot alter own privilege');
+    institution_review($pdo,$admin,$adminMembership,'Rejected','Central admin revoked access');
+    org_check(!institution_admin($pdo,$coordinator,$a),'Central revocation immediately enforced');
+    bb_exec($pdo,"UPDATE institution_memberships SET status='Approved' WHERE id=?",[$adminMembership]);bb_exec($pdo,"UPDATE institutions SET status='Suspended' WHERE id=?",[$a]);
+    org_check(!institution_admin($pdo,$coordinator,$a),'Institution suspension revokes delegated access');
+    org_check((int)$pdo->query('SELECT COUNT(*) FROM directory_preferences')->fetchColumn()===0,'No automatic public listing for real members');
+    org_check(bb_one($pdo,'SELECT role FROM users WHERE id=?',[$coordinator['id']])['role']==='seeker','Existing account role preserved');
+}catch(Throwable $e){fwrite(STDERR,$e->getMessage().PHP_EOL);$failed=true;}
+finally{if($created&&preg_match('/^bb_qa_[a-f0-9]{12}$/',$name)){$server->exec('DROP DATABASE `'.$name.'`');echo 'Removed isolated institution QA database.'.PHP_EOL;}}
+exit($failed?1:0);

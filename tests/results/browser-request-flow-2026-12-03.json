@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-03",
+  "environment": "Isolated QA database and separate session cookie on localhost:8512",
+  "current_project_database_changed": false,
+  "request_id": 2,
+  "steps": [
+    {
+      "step": "Seeker login",
+      "status": "PASS"
+    },
+    {
+      "step": "Create B+ donor request with fictional PDF and location",
+      "status": "PASS"
+    },
+    {
+      "step": "Central admin prescription review",
+      "status": "PASS"
+    },
+    {
+      "step": "Eligible donor discovery and interest",
+      "status": "PASS"
+    },
+    {
+      "step": "Requester selects donor",
+      "status": "PASS"
+    },
+    {
+      "step": "Selected donor confirms availability",
+      "status": "PASS"
+    },
+    {
+      "step": "Donor reports fictional donation",
+      "status": "PASS"
+    },
+    {
+      "step": "Requester confirms fictional receipt",
+      "status": "PASS"
+    },
+    {
+      "step": "Browser displays Completed \u00b7 Blood received",
+      "status": "PASS"
+    },
+    {
+      "step": "Database status Completed, Reviewed and confirmation timestamps present",
+      "status": "PASS"
+    },
+    {
+      "step": "Exactly one donation_history row for request 2",
+      "status": "PASS"
+    }
+  ],
+  "limits": [
+    "Fictional workflow only; no medical verification",
+    "Hospital stock and University registration browser journeys still pending",
+    "Real Email/SMS OTP not configured"
+  ],
+  "qa_preview_retained": true
+}

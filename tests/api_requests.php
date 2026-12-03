@@ -1,0 +1,43 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__.'/workflow.php';
+require_once __DIR__.'/../includes/matching.php';
+require_once __DIR__.'/../api/v1/request_service.php';
+$pdo=null;bloodbridge_workflow_simulation($pdo);
+$pdo->exec("ALTER TABLE users ADD COLUMN last_received_date TEXT;
+ALTER TABLE blood_requests ADD COLUMN donor_confirmed_at TEXT;
+ALTER TABLE blood_requests ADD COLUMN donor_reported_at TEXT;
+ALTER TABLE blood_requests ADD COLUMN completed_at TEXT;
+ALTER TABLE blood_requests ADD COLUMN outcome_note TEXT;
+ALTER TABLE blood_requests ADD COLUMN patient_relation TEXT DEFAULT 'Other';
+CREATE TABLE request_responses (request_id INTEGER,responder_id INTEGER,response TEXT,responded_at TEXT DEFAULT CURRENT_TIMESTAMP,UNIQUE(request_id,responder_id));
+CREATE TABLE request_events (id INTEGER PRIMARY KEY,request_id INTEGER,actor_id INTEGER,event TEXT,details TEXT);
+UPDATE users SET screening_status='Eligible',last_donation_date=NULL,is_available=1;
+UPDATE direct_donations SET status='Cancelled' WHERE status IN ('Pending','Screened');");
+$future=date('Y-m-d H:i:s',time()+86400);
+bb_exec($pdo,"INSERT INTO blood_requests(id,seeker_id,source_type,blood_group,status,units,prescription_status,expires_at,location) VALUES(900,3,'Donor','B+','Pending',1,'Reviewed',?,'Demo area')",[$future]);
+$actor=fn(int $id)=>bb_one($pdo,'SELECT * FROM users WHERE id=?',[$id]);
+$count=0;
+function check_api(bool $value,string $label):void {global $count;if(!$value)throw new RuntimeException('FAIL: '.$label);$count++;echo 'PASS: '.$label.PHP_EOL;}
+function api_denied(callable $work):bool {try{$work();return false;}catch(DomainException $error){return true;}}
+$details=api_request_details($pdo,$actor(2),900);
+check_api(in_array('interest',$details['actions'],true),'Matching donor may offer');
+check_api(!array_intersect(['phone','medical_conditions','note'],array_keys($details)),'No private patient fields returned');
+check_api(api_denied(fn()=>api_request_details($pdo,$actor(7),900)),'Unrelated seeker cannot inspect request');
+check_api(api_denied(fn()=>api_request_details($pdo,$actor(5),900)),'Unassigned hospital denied');
+check_api(api_denied(fn()=>api_request_respond($pdo,$actor(2),900,'receipt')),'Donor cannot confirm receipt');
+$details=api_request_respond($pdo,$actor(2),900,'interest');
+check_api($details['responses'][0]['response']==='Interested','Offer saved and visible to donor');
+check_api(count(api_request_details($pdo,$actor(3),900)['responses'])===1,'Owner sees interested donor');
+check_api(api_denied(fn()=>api_request_respond($pdo,$actor(6),900,'select',2)),'Other donor cannot select');
+$details=api_request_respond($pdo,$actor(3),900,'select',2);
+check_api($details['selected_donor_id']===2,'Owner selects interested donor');
+check_api(api_denied(fn()=>api_request_respond($pdo,$actor(3),900,'receipt')),'Receipt blocked before donation');
+check_api(api_denied(fn()=>api_request_respond($pdo,$actor(2),900,'donated')),'Report blocked before confirmation');
+api_request_respond($pdo,$actor(2),900,'confirm');
+api_request_respond($pdo,$actor(2),900,'donated');
+$details=api_request_respond($pdo,$actor(3),900,'receipt');
+check_api($details['status']==='Completed','Confirmed receipt completes request');
+check_api((int)$pdo->query('SELECT COUNT(*) FROM donation_history WHERE request_id=900')->fetchColumn()===1,'History recorded exactly once');
+check_api(api_denied(fn()=>api_request_respond($pdo,$actor(3),900,'receipt')),'Duplicate receipt rejected');
+echo "$count API request checks passed using isolated SQLite fixtures.".PHP_EOL;
