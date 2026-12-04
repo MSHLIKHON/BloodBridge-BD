@@ -415,3 +415,10 @@ Validated using 121-message SQLite history with interleaved private-thread IDs, 
 Completed the connected blood request journey through the browser against an isolated random QA database at port 8512 with a separate `BBQA20261203` session cookie: seeker request creation with a clearly fictional PDF → central documentation review → eligible donor interest → requester selection → donor confirmation → fictional donation reporting → requester receipt. The browser displayed Completed · Blood received. Database readback confirmed Reviewed documentation, all confirmation timestamps and exactly one donation-history row. Main project records were not used or altered. Evidence: `tests/results/browser-request-flow-2026-12-03.json`. The isolated QA preview is retained temporarily for review and subsequent role acceptance tests.
 
 Header follow-up: identity updates now run immediately after render, and late initial guest responses cannot override a newer login identity. On narrow screens My account and Sign out remain visible as accessible icon buttons. Header regression fixtures cover immediate updates, late responses and logout. Hospital stock and University registration browser acceptance remain outstanding; their automated database/service tests have passed.
+
+
+### Hospital acceptance follow-up — 4 December 2026
+
+The live stock cards now show Out of stock whenever available units are zero, including when all total units are reserved or the minimum threshold is disabled. Positive stock below the configured threshold shows Low stock; otherwise it shows Available. Hospital reservation collection requires its code in the form as well as the existing server checks.
+
+Validated with four hospital UI fixture checks, hospital-review permission tests and SQLite workflow simulations. Live Hospital/University browser acceptance could not resume because local MySQL was stopped; starting it requires the Mac administrator password. No QA database was created or existing records modified during the failed connection attempt.
