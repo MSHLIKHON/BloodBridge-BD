@@ -19,7 +19,9 @@ function institution_route(string $action,array $user,array $input):void {
     if($action==='institution_members') {
         $id=(int)($_GET['institution_id']??0);
         if(!institution_admin($pdo,$user,$id))respond(['error'=>'Institution administrator access required.'],403);
-        respond(['data'=>bb_all($pdo,'SELECT m.id,u.full_name,m.member_role,m.status,m.student_reference FROM institution_memberships m JOIN users u ON u.id=m.user_id WHERE m.institution_id=? ORDER BY m.id DESC LIMIT 100',[$id])]);
+        $members=bb_all($pdo,'SELECT m.id,m.user_id,u.full_name,m.member_role,m.status,m.student_reference FROM institution_memberships m JOIN users u ON u.id=m.user_id WHERE m.institution_id=? ORDER BY m.id DESC LIMIT 100',[$id]);
+        foreach($members as &$member){$member['can_review']=(int)$member['user_id']!==(int)$user['id']&&($member['member_role']!=='Administrator'||$user['role']==='admin');unset($member['user_id']);}unset($member);
+        respond(['data'=>$members]);
     }
     if($action==='institution_review') {
         if(!is_string($input['decision']??null)||!is_string($input['note']??null))respond(['error'=>'Decision and reason required.'],422);

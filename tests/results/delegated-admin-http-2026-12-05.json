@@ -1,0 +1,37 @@
+{
+  "environment": "Isolated QA on port 8512",
+  "tests": [
+    {
+      "test": "Delegated admin university login returns scoped admin capability",
+      "passed": true
+    },
+    {
+      "test": "Delegated admin can list assigned institution members",
+      "passed": true
+    },
+    {
+      "test": "Own administrator membership is not reviewable",
+      "passed": true
+    },
+    {
+      "test": "New student approved by delegated admin is persisted",
+      "passed": true
+    },
+    {
+      "test": "Delegated admin denied institution_members {'institution_id': 999999}",
+      "passed": true
+    },
+    {
+      "test": "Delegated admin denied admin_accounts {}",
+      "passed": true
+    },
+    {
+      "test": "Delegated admin denied hospital_applications {}",
+      "passed": true
+    },
+    {
+      "test": "Delegated admin denied stock {}",
+      "passed": true
+    }
+  ]
+}

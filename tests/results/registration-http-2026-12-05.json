@@ -1,0 +1,34 @@
+{
+  "environment": "Isolated QA on port 8512",
+  "demo_otp_only": true,
+  "tests": [
+    {
+      "test": "University registration opens demo OTP screen",
+      "passed": true
+    },
+    {
+      "test": "Other session cannot verify pending registration",
+      "passed": true
+    },
+    {
+      "test": "Wrong OTP rejected",
+      "passed": true
+    },
+    {
+      "test": "Correct demo OTP activates contact verification",
+      "passed": true
+    },
+    {
+      "test": "Contact verification does not bypass university approval",
+      "passed": true
+    },
+    {
+      "test": "Verified student can use personal portal while membership is pending",
+      "passed": true
+    },
+    {
+      "test": "Student membership remains Pending after OTP",
+      "passed": true
+    }
+  ]
+}

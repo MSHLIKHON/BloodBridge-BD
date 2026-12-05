@@ -19,7 +19,7 @@
         }
         const r=await fetch('../../api/v1/index.php?'+new URLSearchParams({action,...params}),{credentials:'same-origin',method:body?'POST':'GET',headers:body?{'Content-Type':'application/json','X-CSRF-Token':token}:{},body:body?JSON.stringify(body):undefined});const d=await r.json();if(!r.ok)throw Error(d.error||'Unable to complete this action.');if(d.csrf_token)token=d.csrf_token;return d;
     }
-    async function identity(){await api('session');currentUser=(await api('me')).user;return currentUser;}
+    async function identity(){await api('session');currentUser=(await api('me')).user;const notice=document.querySelector('body>.notice');if(notice&&['account','institutions'].includes(screen))notice.textContent='Signed in as '+currentUser.name+' · Live account and university records';return currentUser;}
     function decorate(){
         if(live)app.querySelectorAll('[data-go="register"]').forEach(node=>{const a=document.createElement('a');a.href='../../register.php';a.className=node.className;a.textContent=node.textContent||'Create account';node.replaceWith(a);});
         if(screen==='public'&&!app.querySelector('.bottom')){const bottom=document.createElement('nav');bottom.className='bottom';bottom.setAttribute('aria-label','Main navigation');bottom.innerHTML=nav().map(([n,s])=>`<button data-go="${s}" class="${s===screen?'active':''}">${n}</button>`).join('');app.append(bottom);}
@@ -69,7 +69,7 @@
     async function memberList(){
         const target=document.getElementById('member-list');if(!target)return;target.textContent='Loading members…';
         try{const d=await api('institution_members',null,{institution_id:selectedInstitution});if(screen!=='institutions')return;
-            target.innerHTML=d.data.length?d.data.map(m=>`<article class="record"><h3>${safe(m.full_name)}</h3><p class="small muted">${safe(m.member_role)} · ${safe(m.status)} · Reference: ${safe(m.student_reference||'Assigned by central admin')}</p><form class="member-review"><input type="hidden" name="membership_id" value="${m.id}"><label>Decision<select name="decision"><option>Approved</option><option>Rejected</option></select></label><label>Review reason<input name="note" required maxlength="500"></label><button class="btn">Save decision</button></form></article>`).join(''):'<p>No membership requests yet.</p>';
+            target.innerHTML=d.data.length?d.data.map(m=>`<article class="record"><h3>${safe(m.full_name)}</h3><p class="small muted">${safe(m.member_role)} · ${safe(m.status)} · Reference: ${safe(m.student_reference||'Assigned by central admin')}</p>${m.can_review?`<form class="member-review"><input type="hidden" name="membership_id" value="${m.id}"><label>Decision<select name="decision"><option>Approved</option><option>Rejected</option></select></label><label>Review reason<input name="note" required maxlength="500"></label><button class="btn">Save decision</button></form>`:'<p class="small muted">Administrator access is managed by Main Admin. You cannot review your own membership.</p>'}</article>`).join(''):'<p>No membership requests yet.</p>';
         }catch(e){target.textContent=e.message;}
     }
     let publicQuery=0,publicPage=1;
