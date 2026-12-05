@@ -23,6 +23,8 @@ try{
     $a=(int)$pdo->query("SELECT id FROM institutions WHERE name='University A'")->fetchColumn();$b=(int)$pdo->query("SELECT id FROM institutions WHERE name='University B'")->fetchColumn();
     institution_join($pdo,$student,$a,'STUDENT-QA');
     $membership=bb_one($pdo,'SELECT * FROM institution_memberships WHERE user_id=?',[$student['id']]);
+    org_check(org_denied(fn()=>institution_join($pdo,$other,$a,'STUDENT-QA')),'Another user cannot reuse a pending student reference');
+    org_check(org_denied(fn()=>institution_join($pdo,$other,$a,'   ')),'Whitespace-only student reference rejected');
     org_check($membership['status']==='Pending'&&$membership['member_role']==='Student','Self-enrollment creates pending student only');
     org_check(!institution_admin($pdo,$student,$a),'Student gets no admin privilege');
     org_check(org_denied(fn()=>institution_review($pdo,$student,(int)$membership['id'],'Approved','Self approval')),'Self approval denied');
@@ -33,6 +35,7 @@ try{
     org_check(institution_admin($pdo,$coordinator,$a)&&!institution_admin($pdo,$coordinator,$b),'Administrator scoped to one institution');
     institution_review($pdo,$coordinator,(int)$membership['id'],'Approved','Student reference checked');
     org_check(bb_one($pdo,'SELECT status FROM institution_memberships WHERE id=?',[$membership['id']])['status']==='Approved','University admin approves student');
+    org_check(org_denied(fn()=>institution_join($pdo,$other,$a,' STUDENT-QA ')),'Approved student reference cannot be reused with padding');
     institution_join($pdo,$other,$b,'OTHER-QA');$otherMembership=(int)$pdo->lastInsertId();
     org_check(org_denied(fn()=>institution_review($pdo,$coordinator,$otherMembership,'Approved','Wrong university')),'Cross-institution review denied');
     org_check(org_denied(fn()=>institution_review($pdo,$coordinator,$adminMembership,'Rejected','Own privilege')),'University admin cannot alter own privilege');

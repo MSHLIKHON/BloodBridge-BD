@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-05",
+  "environment": "Isolated random QA database at localhost:8512; BBACCEPTANCE cookie",
+  "hospital": [
+    "Hospital portal login",
+    "A+ stock correction 5 to 7",
+    "Minimum A+ threshold 8 produces Low stock",
+    "Seeker searches B+ bank stock and creates reservation",
+    "Staff approves: B+ total 6, reserved 1, available 5",
+    "Wrong collection code rejected",
+    "Seeker reads own collection code",
+    "Correct collection marked Collected",
+    "Final B+ total 5, reserved 0"
+  ],
+  "university": [
+    "Central admin creates Fictional QA University",
+    "Personal account requests QA student membership",
+    "Pending membership visible to owner",
+    "Main admin reviews reference and approves",
+    "University portal login shows Student \u00b7 Approved"
+  ],
+  "fix": "Account enrollment rejects reused pending/approved student references and trims whitespace",
+  "tests": {
+    "isolated_sqlite_join": 6,
+    "native_mysql_institutions": 21
+  },
+  "remaining": [
+    "Fresh registration and OTP browser acceptance",
+    "Delegated University Admin browser acceptance",
+    "Real Email/SMS providers",
+    "Physical-device checks and deployment"
+  ]
+}

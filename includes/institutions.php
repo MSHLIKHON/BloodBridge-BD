@@ -44,11 +44,13 @@ function institution_admin(PDO $pdo,array $actor,int $institution):bool {
 }
 function institution_join(PDO $pdo,array $actor,int $institution,string $reference):void {
     if(!personal_account($actor))throw new DomainException('Use a personal account to join an institution.');
+    $reference=trim($reference);
     if(strlen($reference)<2 || strlen($reference)>120)throw new DomainException('Enter a student or membership reference within 120 characters.');
     bb_transaction($pdo,function()use($pdo,$actor,$institution,$reference):void {
         $i=bb_one($pdo,"SELECT * FROM institutions WHERE id=? AND status='Active' FOR UPDATE",[$institution]);
         if(!$i)throw new DomainException('Institution unavailable.');
         if(bb_one($pdo,'SELECT id FROM institution_memberships WHERE institution_id=? AND user_id=?',[$institution,$actor['id']]))throw new DomainException('A membership already exists. Contact your reviewer to resolve it.');
+        if(bb_one($pdo,"SELECT id FROM institution_memberships WHERE institution_id=? AND student_reference=? AND status IN ('Pending','Approved')",[$institution,$reference]))throw new DomainException('This student or membership reference is already registered. Contact your institution administrator.');
         bb_exec($pdo,"INSERT INTO institution_memberships(institution_id,user_id,member_role,student_reference) VALUES(?,?,?,?)",[$institution,$actor['id'],$i['kind']==='University'?'Student':'Member',$reference]);
         audit_log($pdo,(int)$actor['id'],'Request institution membership','Institution',$institution,'Pending verification');
         notify_admins($pdo,'Institution membership pending','A new membership request needs verification.','design/v2/index.html?live=1');

@@ -422,3 +422,12 @@ Header follow-up: identity updates now run immediately after render, and late in
 The live stock cards now show Out of stock whenever available units are zero, including when all total units are reserved or the minimum threshold is disabled. Positive stock below the configured threshold shows Low stock; otherwise it shows Available. Hospital reservation collection requires its code in the form as well as the existing server checks.
 
 Validated with four hospital UI fixture checks, hospital-review permission tests and SQLite workflow simulations. Live Hospital/University browser acceptance could not resume because local MySQL was stopped; starting it requires the Mac administrator password. No QA database was created or existing records modified during the failed connection attempt.
+
+
+### Hospital / University browser acceptance — 5 December 2026
+
+After MySQL restart, tested against a fresh isolated QA database on port 8512 with a separate session cookie. Hospital portal login, stock correction, minimum threshold / Low stock, seeker bank reservation creation, staff approval, wrong collection-code rejection and correct collection completed in the browser. Approval preserved B+ total at six while reserving one; collection left total five, reserved zero.
+
+University browser acceptance covered main-admin creation of a fictional institution, an existing personal account’s student membership request, Pending state, main-admin approval and University-portal login showing Student · Approved. This was existing-account enrollment, not fresh registration/OTP or delegated University Admin assignment. Those browser acceptance checks remain outstanding. Evidence: `tests/results/browser-hospital-university-2026-12-05.json`.
+
+Fixed institution join to trim references and reject reuse of an active pending/approved student reference, matching the existing registration rule. Institution-row locking serializes same-institution enrollment checks. Six isolated SQLite tests and 21 native MySQL institution tests passed. No main-project records were changed.
