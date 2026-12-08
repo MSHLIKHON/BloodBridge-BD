@@ -440,3 +440,10 @@ Fresh fictional university registration was exercised through the actual HTTP re
 A synthetic delegated-admin fixture was prepared only in the QA database. Browser acceptance covered University login, the institution selector, reviewing the new fictional student and saving Approved status. Eight HTTP checks confirmed scoped administrator capability, assigned membership listing, non-reviewable own administrator membership, persisted approval and denial of another institution / central account list / hospital applications / hospital stock. Evidence: `tests/results/delegated-admin-http-2026-12-05.json`. No real account privileges were changed.
 
 The member-list response now includes a server-derived `can_review` flag. UI no longer displays review controls for own membership or administrator memberships unavailable to the current reviewer; server authorization remains mandatory. Connected account/institution views also refresh the signed-in status label so they do not retain the old login-screen instruction. Browser verified own-admin controls absent and student review controls present.
+
+
+### Read-only release audit — 8 December 2026
+
+`bin/release_check.php` provides text or `--json` output without changing records or exposing database credentials. Current implementation checks PHP/PDO/mbstring, dedicated non-root DB identity, connection, required tables and active standard demo credentials. Actual Email/SMS implementation remains an explicit blocker; HTTPS/access rules, backups/restoration and physical-device acceptance remain manual checks. Production readiness is deliberately false while verification still uses demo OTP.
+
+`tests/release_check.php` validates non-ready exit status, explicit delivery blocker, honest manual checks, password masking and unchanged application records before/after the audit. Provider accounts, hosting access and physical devices have not been supplied or configured as part of this step.

@@ -15,6 +15,10 @@ Release work still required:
 
 This is the remaining release scope. Additional chat features are outside this acceptance pass.
 
+## Release configuration audit
+
+Run `/Applications/XAMPP/xamppfiles/bin/php bin/release_check.php` locally, or `php bin/release_check.php --json` on the target host. It checks runtime support, database connectivity/current tables, use of the root database user and active standard demo credentials. It reports real OTP delivery as an unfinished blocker and target-host / physical-device checks as manual. It changes no records and prints no credentials. Exit code 1 is expected while release requirements remain incomplete. This audit cannot certify a deployment.
+
 ## Original lab release status
 
 Requested feature implementation is included. This is a **local academic/demo build, not a clinically certified or production-ready medical service**.
