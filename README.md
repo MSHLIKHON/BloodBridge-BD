@@ -16,6 +16,8 @@ Remaining external release work:
 
 Open the local preview with `sh bin/start-preview.sh`, then visit `http://127.0.0.1:8511/design/v2/index.html?live=1`. No new provider credentials or hosting configuration were added in this pass.
 
+For a page-by-page visual review, open `http://127.0.0.1:8511/design/review.html`. It lists 38 page/view entries, supports a 390px mobile frame and embeds actual pages. Protected pages require their normal role login; duplicate URLs represent different role views, and record details open from their respective lists.
+
 ## Release configuration audit
 
 Run `/Applications/XAMPP/xamppfiles/bin/php bin/release_check.php` locally, or `php bin/release_check.php --json` on the target host. It checks runtime support, database connectivity/current tables, use of the root database user and active standard demo credentials. It reports real OTP delivery as an unfinished blocker and target-host / physical-device checks as manual. It changes no records and prints no credentials. Exit code 1 is expected while release requirements remain incomplete. This audit cannot certify a deployment.

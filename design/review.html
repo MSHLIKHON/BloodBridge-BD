@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>BloodBridge · Page review</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#edf1f5;color:#192638;font-family:system-ui,-apple-system,sans-serif}button,a{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #3976d4;outline-offset:3px}.review-head{background:white;border-bottom:1px solid #dbe2ea;padding:16px 22px;display:flex;gap:18px;align-items:center;justify-content:space-between}.brand{font-weight:800;font-size:19px}.brand span{color:#b91e49}.intro{font-size:12px;color:#526176;margin-top:5px}.tools{display:flex;gap:8px;flex-wrap:wrap}.tools button,.tools a{border:1px solid #d3dce6;background:white;color:#25364b;border-radius:10px;padding:9px 13px;text-decoration:none;font-size:13px}.tools button[aria-pressed=true]{background:#263c55;color:white;border-color:#263c55}.layout{display:grid;grid-template-columns:260px minmax(0,1fr);height:calc(100dvh - 83px)}aside{padding:16px;background:#f8fafc;border-right:1px solid #dbe2ea;overflow:auto}aside h2{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#69798e;margin:22px 9px 7px}aside h2:first-child{margin-top:0}.page{border:0;border-radius:9px;padding:10px 12px;margin:3px 0;background:transparent;width:100%;text-align:left;color:#33475e;font-size:13px;display:flex;gap:10px}.page span{font-size:11px;color:#7d8a9a;min-width:19px}.page:hover{background:#eaf0f6}.page[aria-current=page]{background:#fbe8ee;color:#a1163b;font-weight:700}.stage{padding:18px;min-width:0;overflow:auto}.info{max-width:1400px;margin:0 auto 12px;display:flex;justify-content:space-between;gap:15px;align-items:start}h1{font-size:17px;margin:0 0 4px}.hint{font-size:12px;line-height:1.6;color:#53637a;margin:0;max-width:780px}.position{font-size:12px;white-space:nowrap;color:#62738a}.frame-wrap{max-width:1400px;margin:auto;background:white;border:1px solid #ccd6e1;border-radius:14px;overflow:hidden;box-shadow:0 12px 35px #22374b12;height:calc(100% - 68px);min-height:500px}iframe{width:100%;height:100%;border:0;display:block;background:white}.stage.mobile .frame-wrap{width:390px;max-width:100%;height:844px;border-radius:25px;border:6px solid #253449}.stage.mobile iframe{border-radius:18px}.footnote{font-size:11px;line-height:1.7;color:#64758b;margin:20px 9px}.footnote strong{color:#34465c}.bottom-tools{display:flex;gap:8px;margin:15px 4px}.bottom-tools button{background:white;border:1px solid #d3dce6;border-radius:8px;padding:8px 12px;color:#33475e;flex:1}.bottom-tools button:disabled{opacity:.4;cursor:default}@media(max-width:760px){.review-head{padding:12px;align-items:start;flex-direction:column;gap:10px}.layout{height:auto;display:block}aside{max-height:210px;border-right:0;border-bottom:1px solid #dbe2ea}.stage{padding:12px}.frame-wrap{height:80dvh}.intro{line-height:1.6}.info{min-height:65px}.tools{gap:5px}.tools button,.tools a{padding:8px;font-size:12px}}
+  </style>
+</head>
+<body>
+  <header class="review-head">
+    <div><div class="brand"><span>✚ BloodBridge</span> · Design review</div><div class="intro">আসল page দেখো · প্রয়োজনমতো role দিয়ে sign in করো · কোনো form submit করলে live data বদলাতে পারে</div></div>
+    <div class="tools" aria-label="Preview controls"><button id="desktop" aria-pressed="true">Desktop</button><button id="mobile" aria-pressed="false">Mobile · 390px</button><a id="open" href="v2/index.html?live=1" target="_blank" rel="noopener">আলাদা tab-এ খোলো ↗</a></div>
+  </header>
+  <div class="layout">
+    <aside aria-label="Pages to review"><nav id="pages"></nav><div class="bottom-tools"><button id="previous">← আগের</button><button id="next">পরের →</button></div><p class="footnote"><strong>Demo login</strong><br>Personal: seeker@bloodbridge.test / seeker123<br>Donor: donor@bloodbridge.test / donor123<br>Hospital: hospital@bloodbridge.test / hospital123<br>Admin: admin@bloodbridge.test / admin123<br><br>এগুলো প্রকাশিত demo credentials। পুরোনো installation-এ password বদলানো থাকলে বর্তমান password ব্যবহার করো। Role বদলানোর আগে sign out করো।</p></aside>
+    <main class="stage" id="stage"><div class="info"><div><h1 id="title">Homepage</h1><p class="hint" id="hint"></p></div><span class="position" id="position"></span></div><div class="frame-wrap"><iframe id="preview" title="BloodBridge page preview" src="v2/index.html?live=1"></iframe></div></main>
+  </div>
+  <script>
+    const groups=[
+      ['Public & account',[
+        ['Homepage','v2/index.html?live=1','নতুন homepage, donor cards, সহজ search ও chat launcher দেখো।'],
+        ['Sign in','v2/index.html?live=1&workspace=1','General, University ও Hospital portal-এর sign-in option দেখো। আগে থেকেই sign in করা থাকলে workspace দেখাবে; Sign out করে login form দেখো।'],
+        ['General registration','../register.php','General user registration form।'],
+        ['University registration','../register.php?portal=university','University ও student reference-এর প্রয়োজনীয় field দেখো।'],
+        ['Hospital application','../hospital_apply.php','Hospital/staff application-এর তথ্য ও verification requirement দেখো।'],
+        ['Hospital sign in','../hospital_login.php','Hospital staff-এর আলাদা sign-in page।'],
+        ['Install instructions','../install.php','ফোনে web app install করার নির্দেশনা।']
+      ]],
+      ['Personal · donor / seeker',[
+        ['Connected workspace','v2/index.html?live=1&workspace=1','Personal account দিয়ে sign in করো। Requests, Account ও অন্যান্য কাজ menu থেকে দেখো।'],
+        ['Dashboard','../dashboard.php','চলতি account-এর role অনুযায়ী dashboard। Donor dashboard দেখতে donor account দিয়ে sign in করো।'],
+        ['Services','../services.php','Health records, donation, community ও অন্যান্য service-এর entry point।'],
+        ['Search & results','../search.php','Blood group ও location filter দিয়ে search করো; result থেকে donor details ও map দেখো।'],
+        ['New blood request','../request_create.php','Blood source, location, urgency ও prescription upload-এর form। শুধু দেখতে হলে submit করার দরকার নেই।'],
+        ['Requests & donor flow','../requests.php','কোনো request-এর View / Update খুললে interest, donor selection ও confirmation-এর বর্তমান অবস্থা দেখবে।'],
+        ['Health records','../health_records.php','Donation preference, private reports ও hospital consent।'],
+        ['Donor profile','../donor_profile.php','Availability, blood group ও donor profile।'],
+        ['Donation history','../donation_history.php','Account-এর recorded donation history।'],
+        ['Reservations','../reservations.php','চলতি account-এর blood-bank reservations।'],
+        ['Direct donations','../direct_donations.php','Personal account-এ donation request; staff account-এ screening/confirmation।'],
+        ['Nearby donor map','../nearby.php','Blood filter, consented donor location ও map popup।'],
+        ['Location settings','../my_location.php','নিজের location ও sharing controls।'],
+        ['Clubs & campaigns','../clubs.php','Club list, membership ও campaign details খুলে দেখো।'],
+        ['Notifications','../notifications.php','চলতি account-এর alerts ও notifications।'],
+        ['Community / Support chat','v2/index.html?live=1','নিচের chat launcher খোলো। Community ও Private Support tab আলাদা করে দেখো।'],
+        ['Account & university','v2/index.html?live=1&workspace=1','Account menu থেকে My institution / My university দেখো। University admin-এর management নিজের institution-এ সীমিত।']
+      ]],
+      ['Hospital · sign in as staff',[
+        ['Hospital dashboard','../dashboard.php','Hospital account দিয়ে sign in করার পর staff dashboard দেখো।'],
+        ['Hospital requests','../requests.php','Hospital-এর নিজস্ব requests ও assigned prescription review।'],
+        ['Blood inventory','../inventory.php','Hospital stock, reserved/available units ও stock update controls।'],
+        ['Stock thresholds','../stock_settings.php','Blood group অনুযায়ী low-stock threshold।'],
+        ['Reservation processing','../reservations.php','Staff view-তে approval ও collection controls।'],
+        ['Donation screening','../direct_donations.php','Staff view-তে screening, consented records ও donation confirmation।'],
+        ['Registered donors','../donors.php','Donor list ও review; row থেকে donor details খোলো।']
+      ]],
+      ['Administration · sign in as admin',[
+        ['Admin dashboard','../dashboard.php','Main admin account দিয়ে sign in করো।'],
+        ['Users & account controls','../admin_users.php','Account management ও role/status controls।'],
+        ['Hospital management','../admin_hospitals.php','Hospital applications ও management।'],
+        ['Hospital verification','../hospital_verification.php','Hospital verification evidence ও review controls।'],
+        ['University management','v2/index.html?live=1&workspace=1','Main admin workspace থেকে Institutions / University খোলো।'],
+        ['Reports & audit','../reports.php','Report filters, summary, CSV ও audit records।'],
+        ['Settings','../settings.php','বর্তমান account-এর অনুমতি অনুযায়ী settings।']
+      ]]
+    ];
+    const pages=groups.flatMap(([,items])=>items),list=document.getElementById('pages'),frame=document.getElementById('preview');let selected=0,index=0;
+    for(const [group,items] of groups){const h=document.createElement('h2');h.textContent=group;list.append(h);for(const [name] of items){const i=index++,b=document.createElement('button'),number=document.createElement('span');b.type='button';b.className='page';number.textContent=String(i+1).padStart(2,'0');b.append(number,document.createTextNode(name));b.addEventListener('click',()=>show(i));list.append(b);}}
+    function show(i){selected=i;const [name,path,hint]=pages[i];document.getElementById('title').textContent=name;document.getElementById('hint').textContent=hint;document.getElementById('position').textContent=`${i+1} / ${pages.length}`;document.getElementById('open').href=path;frame.src=path;frame.title=name+' · BloodBridge preview';list.querySelectorAll('button').forEach((b,n)=>{if(n===i)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});document.getElementById('previous').disabled=i===0;document.getElementById('next').disabled=i===pages.length-1;}
+    document.getElementById('previous').onclick=()=>show(Math.max(0,selected-1));document.getElementById('next').onclick=()=>show(Math.min(pages.length-1,selected+1));
+    for(const mode of ['desktop','mobile'])document.getElementById(mode).onclick=()=>{document.getElementById('stage').classList.toggle('mobile',mode==='mobile');for(const other of ['desktop','mobile'])document.getElementById(other).setAttribute('aria-pressed',String(mode===other));};
+    show(0);
+  </script>
+</body>
+</html>
