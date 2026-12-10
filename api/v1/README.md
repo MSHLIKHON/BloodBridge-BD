@@ -447,3 +447,8 @@ The member-list response now includes a server-derived `can_review` flag. UI no 
 `bin/release_check.php` provides text or `--json` output without changing records or exposing database credentials. Current implementation checks PHP/PDO/mbstring, dedicated non-root DB identity, connection, required tables and active standard demo credentials. Actual Email/SMS implementation remains an explicit blocker; HTTPS/access rules, backups/restoration and physical-device acceptance remain manual checks. Production readiness is deliberately false while verification still uses demo OTP.
 
 `tests/release_check.php` validates non-ready exit status, explicit delivery blocker, honest manual checks, password masking and unchanged application records before/after the audit. Provider accounts, hosting access and physical devices have not been supplied or configured as part of this step.
+
+
+### Backup / restore readiness — 10 December 2026
+
+Added `bin/backup_database.php` and isolated `tests/backup_restore.php`. Eight native checks passed: dump, checksum, 0600 file mode, gzip readability, overwrite rejection, project-path rejection, byte-identical binary document restoration and unchanged source. Only disposable QA databases were restored. Production hosting, off-machine encrypted backup storage and actual Email/SMS provider delivery remain pending.

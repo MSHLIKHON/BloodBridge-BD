@@ -164,3 +164,18 @@ Use fictional records for the lab. Before a real launch: clinical governance, ac
 Map source and usage: [Leaflet](https://leafletjs.com/download.html), [OpenStreetMap tile policy](https://operations.osmfoundation.org/policies/tiles/). Attribution is retained; there is no bulk tile download/offline prefetch. The saved-point bounds are a service-area rectangle, not an authoritative national border.
 
 See `docs/RELEASE_110.md` for a role matrix and demo sequence.
+
+
+## Private database backup
+
+Create a private folder **outside the project and the web document root**, then run:
+
+```sh
+php bin/backup_database.php --output=/absolute/private/folder/bloodbridge-backup.sql.gz
+```
+
+The command creates a compressed, owner-readable file without overwriting an existing backup. It includes application tables and private prescription/health document BLOBs. Database credentials are passed through a temporary owner-only option file rather than command arguments, and the temporary file is removed after completion/failure. Output includes file size and SHA-256 checksum; credentials are not printed. A failed dump removes its incomplete output. Use XAMPP’s PHP binary when needed.
+
+The archive is **not encrypted**. Keep it in private storage; do not commit it or put it in a publicly served directory. The command rejects the project directory, but cannot detect every web root configured on your machine. It uses a consistent transaction snapshot for InnoDB; avoid schema changes while dumping. Keep an independent protected copy and choose a retention policy before production.
+
+`php tests/backup_restore.php` creates two random QA databases and tests backup → restore, checksum, private permissions, overwrite/path rejection and binary document fidelity. It removes its fixtures afterwards. It never restores over the normal project database. This does not replace a restore drill on the target production host.
