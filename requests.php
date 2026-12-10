@@ -14,13 +14,10 @@ $allowedStatuses = ['Pending', 'Accepted', 'Rejected', 'Completed', 'Cancelled',
 
 $where = [];
 $parameters = [];
-if ($user['role']==='seeker') {
-    $where[]='(br.seeker_id=? OR EXISTS (SELECT 1 FROM request_responses own_response WHERE own_response.request_id=br.id AND own_response.responder_id=?))';
-    $parameters=[(int)$user['id'],(int)$user['id']];
-} elseif ($user['role']==='donor') {
-    $profile=bb_one(db(),'SELECT donor_enabled FROM users WHERE id=?',[$user['id']]);
-    $where[]="(br.seeker_id=? OR br.accepted_by=? OR EXISTS (SELECT 1 FROM request_responses own_response WHERE own_response.request_id=br.id AND own_response.responder_id=".(int)$user['id'].") OR (?=1 AND br.source_type='Donor' AND br.blood_group=? AND br.status='Pending' AND NOT EXISTS (SELECT 1 FROM request_responses rr WHERE rr.request_id=br.id AND rr.responder_id=? AND rr.response='Rejected')))";
-    $parameters=[(int)$user['id'],(int)$user['id'],(int)$profile['donor_enabled'],$user['blood_group']??'',(int)$user['id']];
+if (personal_account($user)) {
+    $profile=bb_one(db(),'SELECT * FROM users WHERE id=?',[$user['id']]);
+    $where[]="(br.seeker_id=? OR br.accepted_by=? OR EXISTS (SELECT 1 FROM request_responses own_response WHERE own_response.request_id=br.id AND own_response.responder_id=".(int)$user['id'].") OR (?=1 AND br.source_type='Donor' AND br.blood_group=? AND br.status='Pending' AND br.prescription_status='Reviewed' AND (br.expires_at IS NULL OR br.expires_at>NOW()) AND NOT EXISTS (SELECT 1 FROM request_responses rr WHERE rr.request_id=br.id AND rr.responder_id=? AND rr.response='Rejected')))";
+    $parameters=[(int)$user['id'],(int)$user['id'],(donor_effective_status($profile)==='Eligible'?1:0),$user['blood_group']??'',(int)$user['id']];
 } elseif ($user['role'] === 'hospital') {
     $where[] = '(br.hospital_id = ? OR br.review_hospital_id = ? OR br.seeker_id = ?)';
     $parameters = [(int)$user['hospital_id'],(int)$user['hospital_id'],(int)$user['id']];
@@ -34,7 +31,7 @@ if (in_array($bloodGroup, valid_blood_groups(), true)) {
     $parameters[] = $bloodGroup;
 }
 
-if($user['role']==='donor' && in_array($responseFilter,$allowedResponses,true)) {$where[]='EXISTS (SELECT 1 FROM request_responses mine WHERE mine.request_id=br.id AND mine.responder_id=? AND mine.response=?)';$parameters[]=(int)$user['id'];$parameters[]=$responseFilter;}
+if(personal_account($user) && in_array($responseFilter,$allowedResponses,true)) {$where[]='EXISTS (SELECT 1 FROM request_responses mine WHERE mine.request_id=br.id AND mine.responder_id=? AND mine.response=?)';$parameters[]=(int)$user['id'];$parameters[]=$responseFilter;}
 $ownResponses=personal_account($user)?array_column(bb_all(db(),'SELECT request_id,response FROM request_responses WHERE responder_id=?',[$user['id']]),'response','request_id'):[];
 $sql =
     'SELECT br.*, u.full_name AS seeker_name, u.phone AS seeker_phone, a.full_name AS accepted_name,
@@ -66,7 +63,7 @@ require __DIR__ . '/includes/header.php';
     <form method="get" class="filter-form">
         <label><span>Blood group</span><select name="blood_group"><option value="">All groups</option><?php foreach (valid_blood_groups() as $group): ?><option value="<?= e($group) ?>" <?= $bloodGroup === $group ? 'selected' : '' ?>><?= e($group) ?></option><?php endforeach; ?></select></label>
         <label><span>Status</span><select name="status"><option value="">All status</option><?php foreach ($allowedStatuses as $item): ?><option value="<?= e($item) ?>" <?= $status === $item ? 'selected' : '' ?>><?= e($item) ?></option><?php endforeach; ?></select></label>
-        <?php if($user['role']==='donor'): ?><label><span>My response</span><select name="response"><option value="">All responses</option><?php foreach($allowedResponses as $value): ?><option <?= $responseFilter===$value?'selected':'' ?>><?= e($value) ?></option><?php endforeach; ?></select></label><?php endif; ?>
+        <?php if(personal_account($user)): ?><label><span>My response</span><select name="response"><option value="">All responses</option><?php foreach($allowedResponses as $value): ?><option <?= $responseFilter===$value?'selected':'' ?>><?= e($value) ?></option><?php endforeach; ?></select></label><?php endif; ?>
         <button class="button button-secondary" type="submit">Filter</button>
         <a class="text-link" href="requests.php">Clear</a>
     </form>

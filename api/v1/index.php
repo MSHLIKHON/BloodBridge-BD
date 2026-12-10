@@ -270,12 +270,10 @@ if($action==='donors') {
     elseif(personal_account($user)) {
         $where='(b.seeker_id=? OR b.accepted_by=? OR EXISTS(SELECT 1 FROM request_responses r WHERE r.request_id=b.id AND r.responder_id=?))';
         $args=[$user['id'],$user['id'],$user['id']];
-        if($user['role']==='donor') {
-            $profile=bb_one(db(),'SELECT * FROM users WHERE id=?',[$user['id']]);
-            if(donor_effective_status($profile)==='Eligible') {
-                $where="($where OR (b.source_type='Donor' AND b.blood_group=? AND b.status='Pending' AND b.prescription_status='Reviewed' AND (b.expires_at IS NULL OR b.expires_at>NOW())))";
-                $args[]=$user['blood_group'];
-            }
+        $profile=bb_one(db(),'SELECT * FROM users WHERE id=?',[$user['id']]);
+        if(donor_effective_status($profile)==='Eligible') {
+            $where="($where OR (b.source_type='Donor' AND b.blood_group=? AND b.status='Pending' AND b.prescription_status='Reviewed' AND (b.expires_at IS NULL OR b.expires_at>NOW())))";
+            $args[]=$user['blood_group'];
         }
     } elseif($user['role']==='admin') $where='1=1';
     else respond(['error'=>'Access denied.'],403);

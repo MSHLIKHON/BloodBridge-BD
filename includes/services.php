@@ -142,9 +142,11 @@ function notify_admins(PDO $pdo, string $title, string $message, string $link): 
 
 function assert_no_active_donation(PDO $pdo, int $donorId): void
 {
-    // Caller locks the donor row first, serializing all donation commitments.
-    if (bb_one($pdo,"SELECT id FROM blood_requests WHERE accepted_by=? AND source_type='Donor' AND status='Accepted'",[$donorId])
-        || bb_one($pdo,"SELECT id FROM direct_donations WHERE donor_id=? AND status IN ('Pending','Screened')",[$donorId])) {
+    // Caller locks the donor row first. Use current reads: under InnoDB's
+    // repeatable-read isolation an earlier offer lookup may have opened an old
+    // snapshot before a competing transaction committed this donor's booking.
+    if (bb_one($pdo,"SELECT id FROM blood_requests WHERE accepted_by=? AND source_type='Donor' AND status='Accepted' FOR UPDATE",[$donorId])
+        || bb_one($pdo,"SELECT id FROM direct_donations WHERE donor_id=? AND status IN ('Pending','Screened') FOR UPDATE",[$donorId])) {
         throw new DomainException('You already have an active donation commitment. Complete or cancel it first.');
     }
 }

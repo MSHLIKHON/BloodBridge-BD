@@ -1,0 +1,106 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "test": "Database-backed public directory",
+      "passed": true
+    },
+    {
+      "test": "Session token available",
+      "passed": true
+    },
+    {
+      "test": "Demo account sign-in",
+      "passed": true
+    },
+    {
+      "test": "admin_overview",
+      "passed": true
+    },
+    {
+      "test": "admin_accounts",
+      "passed": true
+    },
+    {
+      "test": "Safe account fields",
+      "passed": true
+    },
+    {
+      "test": "hospital_applications",
+      "passed": true
+    },
+    {
+      "test": "Requests report",
+      "passed": true
+    },
+    {
+      "test": "Donations report",
+      "passed": true
+    },
+    {
+      "test": "Stock report",
+      "passed": true
+    },
+    {
+      "test": "Clubs report",
+      "passed": true
+    },
+    {
+      "test": "Audit report",
+      "passed": true
+    },
+    {
+      "test": "Invalid report filter rejected",
+      "passed": true
+    },
+    {
+      "test": "Admin denied personal location settings",
+      "passed": true
+    },
+    {
+      "test": "Session token available",
+      "passed": true
+    },
+    {
+      "test": "Demo account sign-in",
+      "passed": true
+    },
+    {
+      "test": "Own location settings expose only expected fields",
+      "passed": true
+    },
+    {
+      "test": "Donor denied admin_overview",
+      "passed": true
+    },
+    {
+      "test": "Donor denied admin_accounts",
+      "passed": true
+    },
+    {
+      "test": "Donor denied hospital_applications",
+      "passed": true
+    },
+    {
+      "test": "Donor denied reports",
+      "passed": true
+    },
+    {
+      "test": "Matching donor map response",
+      "passed": true
+    },
+    {
+      "test": "Map field privacy and blood filter",
+      "passed": true
+    },
+    {
+      "test": "Invalid map blood group rejected",
+      "passed": true
+    },
+    {
+      "test": "Logged-out access denied",
+      "passed": true
+    }
+  ],
+  "output": "PASS: Database-backed public directory\nPASS: Session token available\nPASS: Demo account sign-in\nPASS: admin_overview\nPASS: admin_accounts\nPASS: Safe account fields\nPASS: hospital_applications\nPASS: Requests report\nPASS: Donations report\nPASS: Stock report\nPASS: Clubs report\nPASS: Audit report\nPASS: Invalid report filter rejected\nPASS: Admin denied personal location settings\nPASS: Session token available\nPASS: Demo account sign-in\nPASS: Own location settings expose only expected fields\nPASS: Donor denied admin_overview\nPASS: Donor denied admin_accounts\nPASS: Donor denied hospital_applications\nPASS: Donor denied reports\nPASS: Matching donor map response\nPASS: Map field privacy and blood filter\nPASS: Invalid map blood group rejected\nPASS: Logged-out access denied\n"
+}

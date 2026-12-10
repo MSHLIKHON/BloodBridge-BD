@@ -25,6 +25,7 @@ if (new URLSearchParams(location.search).get('live') === '1') {
             if(screen==='chat'){banner.textContent='Community group & private support · Messages refresh every 3 seconds.';return;}
             if(!user&&screen==='login'){banner.textContent='Sign in to access your account. Database availability is checked when you submit.';return;}
             if(screen==='public'&&new URLSearchParams(location.search).get('demo')==='1'){banner.textContent='Demo homepage · Fictional donors for design preview · No real contact numbers or database records';return;}
+            if(!user&&screen==='public'){banner.textContent='Explore donors across Bangladesh. Sign in to request blood or donate.';return;}
             banner.textContent = (user ? 'Signed in as ' + user.name + '. ' : 'Live connection mode. ') +
                 (['login','public','details','create','alerts','history'].includes(screen) ? 'Connected to your live account. Requests, alerts and donation records are saved in the database.' : 'This screen is a fictional design preview; changes here are not saved.');
         }

@@ -2,6 +2,8 @@
 
 <!-- File purpose: MANUAL ACCEPTANCE documents the BloodBridge BD release, workflow, or verification process. -->
 
+This is the original lab checklist, retained as a historical record. See [current local acceptance](LOCAL_ACCEPTANCE.md) for subsequent executed checks and evidence; its NOT TESTED cells describe this original manual pass. Native concurrent checks for M17/M18 now have separate recorded evidence.
+
 Use a disposable copy and synthetic records. Actual-result cells are deliberately blank; do not turn them into PASS without executing the steps. Record PHP, MariaDB/MySQL, OS and browser versions, date, tester and screenshots separately.
 
 | ID | Test / steps | Expected result | Actual result | Status |

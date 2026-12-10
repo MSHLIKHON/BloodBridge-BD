@@ -1,0 +1,17 @@
+[
+  {
+    "run": 1,
+    "passed": true,
+    "output": "PASS: Disposable native concurrency installer\nPASS: Concurrent last-unit approvals allow exactly one winner\nPASS: Competing reservations cannot over-reserve stock\nPASS: Concurrent donor selections allow exactly one commitment\nPASS: Competing requests cannot double-book donor\nPASS: Direct hospital donation and request selection cannot both win\nPASS: One active commitment is enforced across both donation workflows\n"
+  },
+  {
+    "run": 2,
+    "passed": true,
+    "output": "PASS: Disposable native concurrency installer\nPASS: Concurrent last-unit approvals allow exactly one winner\nPASS: Competing reservations cannot over-reserve stock\nPASS: Concurrent donor selections allow exactly one commitment\nPASS: Competing requests cannot double-book donor\nPASS: Direct hospital donation and request selection cannot both win\nPASS: One active commitment is enforced across both donation workflows\n"
+  },
+  {
+    "run": 3,
+    "passed": true,
+    "output": "PASS: Disposable native concurrency installer\nPASS: Concurrent last-unit approvals allow exactly one winner\nPASS: Competing reservations cannot over-reserve stock\nPASS: Concurrent donor selections allow exactly one commitment\nPASS: Competing requests cannot double-book donor\nPASS: Direct hospital donation and request selection cannot both win\nPASS: One active commitment is enforced across both donation workflows\n"
+  }
+]

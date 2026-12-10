@@ -13,7 +13,7 @@ function api_request_details(PDO $pdo, array $actor, int $id): array
     $assigned=$actor['role']==='hospital' && in_array((int)$actor['hospital_id'],[(int)($r['hospital_id']??0),(int)($r['review_hospital_id']??0)],true);
     $open=$r['status']==='Pending' && (empty($r['expires_at']) || strtotime($r['expires_at'])>time());
     $eligible=$profile && donor_effective_status($profile)==='Eligible';
-    $match=$actor['role']==='donor' && $eligible && $r['source_type']==='Donor' && $r['blood_group']===$actor['blood_group'] && $r['prescription_status']==='Reviewed' && $open;
+    $match=personal_account($actor) && $eligible && $r['source_type']==='Donor' && $r['blood_group']===$actor['blood_group'] && $r['prescription_status']==='Reviewed' && $open;
     if(!$owner && !$selected && !$mine && !$assigned && !$match && $actor['role']!=='admin') throw new DomainException('Request unavailable.');
     $allowed=[];
     $active=in_array($r['status'],['Pending','Accepted'],true) && (empty($r['expires_at']) || strtotime($r['expires_at'])>time() || !empty($r['donor_reported_at']));

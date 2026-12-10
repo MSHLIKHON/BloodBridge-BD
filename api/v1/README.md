@@ -1,4 +1,8 @@
-# API milestone 1 — web session integration
+# API implementation history
+
+For the current completed local checks and outstanding external release work, see [Local acceptance](../../docs/LOCAL_ACCEPTANCE.md). The milestone entries below describe their status when written; older “pending” notes are not the current release checklist.
+
+## Milestone 1 — web session integration
 
 For a read-only local installation check, run
 `/Applications/XAMPP/xamppfiles/bin/php bin/doctor.php` from the project root.

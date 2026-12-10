@@ -2,18 +2,19 @@
 
 PHP + MySQL/MariaDB software-lab project. The existing interface and stylesheet are retained; additional workflows use the same UI components. Start with **START_HERE_BN.html**.
 
-## Current readiness — 3 December 2026
+## Current local readiness — 10 December 2026
 
-The local build has passed the current 16 PHP regression suites, native disposable-database tests, 25 live HTTP smoke checks, and role/session/navigation/chat/install UI checks. Evidence for the PHP run is in `tests/results/readiness-2026-12-03.json`. Login refreshes the session token before submitting, including after session changes in another tab. See `api/v1/README.md` for the connected interface and recent changes.
+The provider/hosting-independent local acceptance pass is complete. The final regression includes 20 PHP suites plus the legacy migration variant, 10 UI/frontend suites, 25 live HTTP checks, native concurrent transaction checks and PHP/JavaScript syntax validation. Current evidence and its limits are recorded in [Local acceptance](docs/LOCAL_ACCEPTANCE.md). Older milestone reports below and in the API README are historical snapshots.
 
-Release work still required:
+Personal accounts can request blood and, after enabling donation and completing screening, respond to matching reviewed requests without changing roles. Native transaction checks cover competing last-unit reservations, competing donor selections, and direct donation versus donor selection. The final pass fixed a stale-read race that could double-book a donor.
 
-1. Complete final browser acceptance of all role journeys, including a full new registration → verification → approved access flow and blood request → review → donation/receipt flow using isolated demo records. Existing automated checks cover the services, but they do not replace every browser journey.
-2. Configure actual Email and SMS providers and verify delivery, failure handling and rate limits. Current account OTP is a displayed academic demo code; no provider accounts have been supplied.
-3. Configure a production host/domain, HTTPS, database/private-upload permissions, backups and production accounts; validate after deployment. Current previews use the PHP development server.
-4. Test the installable PWA and keyboard/navigation on physical Android/iPhone devices. Native store packaging is a separate, optional deliverable.
+Remaining external release work:
 
-This is the remaining release scope. Additional chat features are outside this acceptance pass.
+1. Configure actual Email **and** SMS providers and verify delivery/failure handling. Account OTP currently remains a displayed academic demo code.
+2. Configure hosting/domain, HTTPS, production database/private-upload permissions, production accounts and off-machine backup operations; validate the deployed service. Local previews use PHP's development server.
+3. Validate PWA installation, keyboard, navigation and recovery on physical Android/iPhone devices. Browser viewport simulation does not replace this. Native app-store packaging remains optional.
+
+Open the local preview with `sh bin/start-preview.sh`, then visit `http://127.0.0.1:8511/design/v2/index.html?live=1`. No new provider credentials or hosting configuration were added in this pass.
 
 ## Release configuration audit
 

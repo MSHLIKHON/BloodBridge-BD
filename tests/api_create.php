@@ -4,6 +4,7 @@ if(PHP_SAPI!=='cli') exit('CLI only');
 $name='bb_qa_'.bin2hex(random_bytes(6));putenv('BLOODBRIDGE_DB_NAME='.$name);
 require_once __DIR__.'/../includes/auth.php';
 require_once __DIR__.'/../api/v1/create_service.php';
+require_once __DIR__.'/../api/v1/request_service.php';
 require_once __DIR__.'/../includes/prescriptions.php';
 set_exception_handler(function(Throwable $e):void{fwrite(STDERR,$e->getMessage().PHP_EOL);exit(1);});
 $created=false;$failed=false;
@@ -58,6 +59,16 @@ try {
     while((int)bb_one($pdo,'SELECT COUNT(*) AS n FROM private_documents WHERE owner_id=?',[$seeker['id']])['n']<50)save_private_document($pdo,(int)$seeker['id'],'Health',$upload);
     create_check(create_denied(fn()=>api_create_request($pdo,$seeker,$data,$upload)),'Document quota failure handled');
     create_check((int)$pdo->query('SELECT COUNT(*) FROM blood_requests')->fetchColumn()===$before,'Failed upload transaction leaves no request');
+    // An eligible personal account keeps its seeker role when offering blood.
+    bb_exec($pdo,"UPDATE users SET role='seeker',blood_group='A+',donor_enabled=1,is_available=1,screening_status='Eligible',last_donation_date=NULL WHERE id=?",[$donor['id']]);
+    bb_exec($pdo,"UPDATE blood_requests SET status='Cancelled' WHERE accepted_by=? AND status='Accepted'",[$donor['id']]);
+    bb_exec($pdo,"UPDATE direct_donations SET status='Cancelled' WHERE donor_id=? AND status IN ('Pending','Screened')",[$donor['id']]);
+    $personal=bb_one($pdo,'SELECT * FROM users WHERE id=?',[$donor['id']]);
+    $review($admin,$hid,$hospitalDoc);
+    api_request_respond($pdo,$personal,$hid,'interest');
+    create_check(bb_one($pdo,'SELECT response FROM request_responses WHERE request_id=? AND responder_id=?',[$hid,$personal['id']])['response']==='Interested','MySQL seeker can offer on matching reviewed request');
+    create_check(bb_one($pdo,'SELECT role FROM users WHERE id=?',[$personal['id']])['role']==='seeker','MySQL donation offer preserves seeker role');
+
 }catch(Throwable $e){fwrite(STDERR,$e->getMessage().PHP_EOL);$failed=true;}
 finally{if($created && preg_match('/^bb_qa_[a-f0-9]{12}$/',$name)){$server->exec('DROP DATABASE `'.$name.'`');echo 'Removed disposable QA database.'.PHP_EOL;}}
 exit($failed?1:0);
