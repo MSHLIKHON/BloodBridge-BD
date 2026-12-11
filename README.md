@@ -18,6 +18,10 @@ Open the local preview with `sh bin/start-preview.sh`, then visit `http://127.0.
 
 For a page-by-page visual review, open `http://127.0.0.1:8511/design/review.html`. It lists 38 page/view entries, supports a 390px mobile frame and embeds actual pages. Protected pages require their normal role login; duplicate URLs represent different role views, and record details open from their respective lists.
 
+## Shared visual design — 11 December 2026
+
+Public, connected, account-entry and authorized pages share `assets/css/depth-ui.css`: raised cards/buttons, red-to-coral gradients, a floating desktop hero visual and matching form/navigation surfaces. Mobile layouts retain their existing controls and table scroll containers; reduced-motion preferences disable the decorative animation. University registration explicitly marks the university-issued Student ID as required and describes membership review; its existing server validation and duplicate checks remain in place. Preview using `design/review.html`.
+
 ## Release configuration audit
 
 Run `/Applications/XAMPP/xamppfiles/bin/php bin/release_check.php` locally, or `php bin/release_check.php --json` on the target host. It checks runtime support, database connectivity/current tables, use of the root database user and active standard demo credentials. It reports real OTP delivery as an unfinished blocker and target-host / physical-device checks as manual. It changes no records and prints no credentials. Exit code 1 is expected while release requirements remain incomplete. This audit cannot certify a deployment.

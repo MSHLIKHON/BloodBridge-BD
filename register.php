@@ -101,7 +101,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 ?>
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Create Account | BloodBridge BD</title><link rel="stylesheet" href="assets/css/style.css?v=72"><link rel="stylesheet" href="assets/css/registration-portals.css"><link rel="stylesheet" href="assets/css/auth-unified.css?v=1"><?php require __DIR__.'/includes/pwa_head.php'; ?></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Create Account | BloodBridge BD</title><link rel="stylesheet" href="assets/css/style.css?v=72"><link rel="stylesheet" href="assets/css/registration-portals.css"><link rel="stylesheet" href="assets/css/auth-unified.css?v=1"><?php require __DIR__.'/includes/pwa_head.php'; ?><link rel="stylesheet" href="assets/css/depth-ui.css?v=1"></head>
 <body class="auth-body auth-unified">
 <?php render_auth_header(); ?>
 <main class="auth-layout">
@@ -123,7 +123,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <form method="post" class="form-grid" data-registration-form>
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
             <input type="hidden" name="portal" value="<?= e($portal) ?>">
-            <?php if($portal==='university'): ?><label class="form-wide"><span>University name</span><select name="institution_id" required><option value="">Choose your university</option><?php foreach($universities as $institution): ?><option value="<?= (int)$institution['id'] ?>" <?= $universityId===(int)$institution['id']?'selected':'' ?>><?= e($institution['name']) ?></option><?php endforeach; ?></select></label><label class="form-wide"><span>University student ID</span><input name="student_id" value="<?= e($studentId) ?>" minlength="2" maxlength="120" required></label><?php endif; ?>
+            <?php if($portal==='university'): ?><label class="form-wide"><span>University name</span><select name="institution_id" required><option value="">Choose your university</option><?php foreach($universities as $institution): ?><option value="<?= (int)$institution['id'] ?>" <?= $universityId===(int)$institution['id']?'selected':'' ?>><?= e($institution['name']) ?></option><?php endforeach; ?></select></label><label class="form-wide"><span>University student ID <small class="required-label">Required</small></span><input id="university-student-id" name="student_id" value="<?= e($studentId) ?>" minlength="2" maxlength="120" placeholder="Enter the ID on your student card" aria-describedby="student-id-hint" required><small id="student-id-hint" class="field-hint">Use your university-issued Student ID. Your university administrator will review it before approving membership.</small></label><?php endif; ?>
             <label class="form-wide"><span>Full name</span><input type="text" name="full_name" minlength="3" maxlength="120" value="<?= e($values['full_name']) ?>" required></label>
             <label><span>Email address</span><input type="email" name="email" maxlength="160" autocomplete="email" value="<?= e($values['email']) ?>" required></label>
             <label><span>Bangladesh mobile number</span><input type="tel" name="phone" inputmode="tel" maxlength="18" value="<?= e($values['phone']) ?>" placeholder="01712345678" required></label>
