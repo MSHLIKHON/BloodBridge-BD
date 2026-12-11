@@ -5,6 +5,7 @@ require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__.'/includes/auth_chrome.php';
 require_once __DIR__ . '/includes/locations.php';
 require_once __DIR__ . '/includes/institutions.php';
+require_once __DIR__ . '/includes/student_cards.php';
 
 if (logged_in()) redirect('dashboard.php');
 
@@ -15,6 +16,7 @@ if(!in_array($portal,['general','university'],true))$portal='general';
 $universityId=(int)($_POST['institution_id']??0);
 $studentId=trim((string)($_POST['student_id']??''));
 $universities=$ready?bb_all(db(),"SELECT id,name FROM institutions WHERE kind='University' AND status='Active' ORDER BY name"):[];
+$studentCard=null;
 $values = [
     'full_name' => trim((string) ($_POST['full_name'] ?? '')),
     'email' => strtolower(trim((string) ($_POST['email'] ?? ''))),
@@ -37,6 +39,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if($portal==='university'){
         if(!$universityId || !array_filter($universities,fn($i)=>(int)$i['id']===$universityId))$errors[]='Choose your verified university.';
         if(strlen($studentId)<2 || strlen($studentId)>120)$errors[]='Enter your university student ID (2–120 characters).';
+        if(($_POST['student_card_consent']??'')!=='1')$errors[]='Allow authorized reviewers to check your student ID card.';
+        try{$studentCard=receive_private_upload('student_card');}catch(DomainException $exception){$errors[]='Student ID card: '.$exception->getMessage();}
     }
     if ($values['full_name'] === '' || strlen($values['full_name']) < 3 || strlen($values['full_name']) > 120) $errors[] = 'Enter a full name between 3 and 120 characters.';
     if (!filter_var($values['email'], FILTER_VALIDATE_EMAIL) || strlen($values['email']) > 160) $errors[] = 'Enter a valid email address.';
@@ -82,6 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 bb_exec($pdo,'UPDATE users SET donor_enabled=? WHERE id=?',[$values['role']==='donor'?1:0,$newUserId]);
                 if($portal==='university'){
                     bb_exec($pdo,"INSERT INTO institution_memberships(institution_id,user_id,member_role,status,student_reference) VALUES(?,?,'Student','Pending',?)",[$universityId,$newUserId,$studentId]);
+                    save_student_card($pdo,(int)$pdo->lastInsertId(),$studentCard);
                     audit_log($pdo,$newUserId,'Request institution membership','Institution',$universityId,'Pending student verification');
                     notify_admins($pdo,'University student verification','A new student registration awaits membership review.','design/v2/index.html?live=1');
                     foreach(bb_all($pdo,"SELECT user_id FROM institution_memberships WHERE institution_id=? AND member_role='Administrator' AND status='Approved'",[$universityId])as $reviewer)create_notification($pdo,(int)$reviewer['user_id'],'Student registration pending','A student ID needs verification.','design/v2/index.html?live=1','Account');
@@ -101,14 +106,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 ?>
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Create Account | BloodBridge BD</title><link rel="stylesheet" href="assets/css/style.css?v=72"><link rel="stylesheet" href="assets/css/registration-portals.css"><link rel="stylesheet" href="assets/css/auth-unified.css?v=1"><?php require __DIR__.'/includes/pwa_head.php'; ?><link rel="stylesheet" href="assets/css/depth-ui.css?v=1"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Create Account | BloodBridge BD</title><link rel="stylesheet" href="assets/css/style.css?v=72"><link rel="stylesheet" href="assets/css/registration-portals.css"><link rel="stylesheet" href="assets/css/auth-unified.css?v=1"><?php require __DIR__.'/includes/pwa_head.php'; ?><link rel="stylesheet" href="assets/css/depth-ui.css?v=2"></head>
 <body class="auth-body auth-unified">
 <?php render_auth_header(); ?>
 <main class="auth-layout">
     <section class="auth-message">
         <span class="eyebrow">Secure registration</span>
-        <h1>Join the blood network.</h1>
-        <p>Create a verified donor or blood-seeker account. Hospital staff use a separate application and approval process.</p>
+        <h1><?= $portal==='university'?'Your campus. Your community.':'Join the blood network.' ?></h1>
+        <p><?= $portal==='university'?'Register with your university-issued Student ID and a clear ID card. Your university administrator reviews your membership after contact verification.':'Create a verified donor or blood-seeker account. Hospital staff use a separate application and approval process.' ?></p>
         <div class="progress-card"><strong>Protected by validation</strong><span>Unique email and phone • Strong password • Demo OTP verification</span></div>
     </section>
     <section class="auth-card register-card">
@@ -117,13 +122,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <h2><?= $portal==='university'?'University student registration':'General registration' ?></h2>
         <p class="muted"><?= $portal==='university'?'Verify your contact, then your university administrator reviews your student ID.':'Create a personal account to find blood or volunteer as a donor.' ?></p>
         <p class="muted">All fields are checked before the account is activated.</p>
+        <?php if($portal==='university'): ?><ol class="student-steps" aria-label="University registration steps"><li aria-current="step">1 · Student details</li><li>2 · Verify contact</li><li>3 · University review</li></ol><?php endif; ?>
         <?php if (!$ready): ?><div class="alert alert-error">Database is not ready. <a href="setup.php">Run setup now</a>.</div><?php endif; ?>
         <?php if ($errors): ?><div class="alert alert-error"><strong>Please fix:</strong><ul><?php foreach ($errors as $error): ?><li><?= e($error) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
 
-        <form method="post" class="form-grid" data-registration-form>
+        <form method="post" enctype="multipart/form-data" class="form-grid" data-registration-form>
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
             <input type="hidden" name="portal" value="<?= e($portal) ?>">
-            <?php if($portal==='university'): ?><label class="form-wide"><span>University name</span><select name="institution_id" required><option value="">Choose your university</option><?php foreach($universities as $institution): ?><option value="<?= (int)$institution['id'] ?>" <?= $universityId===(int)$institution['id']?'selected':'' ?>><?= e($institution['name']) ?></option><?php endforeach; ?></select></label><label class="form-wide"><span>University student ID <small class="required-label">Required</small></span><input id="university-student-id" name="student_id" value="<?= e($studentId) ?>" minlength="2" maxlength="120" placeholder="Enter the ID on your student card" aria-describedby="student-id-hint" required><small id="student-id-hint" class="field-hint">Use your university-issued Student ID. Your university administrator will review it before approving membership.</small></label><?php endif; ?>
+            <?php if($portal==='university'): ?>
+                <label class="form-wide">
+                    <span>University name</span>
+                    <select name="institution_id" required>
+                        <option value="">Choose your university</option>
+                        <?php foreach($universities as $institution): ?>
+                            <option value="<?= (int)$institution['id'] ?>" <?= $universityId===(int)$institution['id']?'selected':'' ?>><?= e($institution['name']) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+                <label class="form-wide">
+                    <span>University student ID <small class="required-label">Required</small></span>
+                    <input id="university-student-id" name="student_id" value="<?= e($studentId) ?>" minlength="2" maxlength="120" placeholder="Enter the ID on your student card" aria-describedby="student-id-hint" required>
+                    <small id="student-id-hint" class="field-hint">Use your university-issued Student ID. Your university administrator will review it before approving membership.</small>
+                </label>
+                <div class="form-wide student-card-upload">
+                    <label for="student-card">
+                        <span>Student ID card <small class="required-label">Required</small></span>
+                        <input type="file" id="student-card" name="student_card" accept="image/jpeg,image/png,application/pdf" aria-describedby="student-card-hint student-card-status" required>
+                    </label>
+                    <p id="student-card-hint" class="field-hint">Upload a clear photo or scan showing your name, university and Student ID. JPG, PNG or PDF · maximum 2 MB. This card is private and never appears on your donor profile.</p>
+                    <p id="student-card-status" class="field-hint" aria-live="polite">No file selected.</p>
+                    <label class="check student-card-consent">
+                        <input type="checkbox" name="student_card_consent" value="1" <?= ($_POST['student_card_consent']??'')==='1'?'checked':'' ?> required>
+                        <span>I allow Main Admin and my university's authorized administrators to view this card for membership verification.</span>
+                    </label>
+                </div>
+            <?php endif; ?>
             <label class="form-wide"><span>Full name</span><input type="text" name="full_name" minlength="3" maxlength="120" value="<?= e($values['full_name']) ?>" required></label>
             <label><span>Email address</span><input type="email" name="email" maxlength="160" autocomplete="email" value="<?= e($values['email']) ?>" required></label>
             <label><span>Bangladesh mobile number</span><input type="tel" name="phone" inputmode="tel" maxlength="18" value="<?= e($values['phone']) ?>" placeholder="01712345678" required></label>
@@ -149,5 +182,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </main>
 <?php render_auth_footer(); ?>
 <script src="assets/js/app.js?v=72"></script>
+<script defer src="assets/js/student-card.js?v=1"></script>
 </body>
 </html>

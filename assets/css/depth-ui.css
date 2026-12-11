@@ -119,6 +119,18 @@ body:is(.bb-depth,.auth-unified,.workspace-unified) {
 .auth-unified .registration-portals,.bb-depth .portal-switch {background:linear-gradient(120deg,#f4eaf3,#efeafa);border:1px solid #e7dce9;padding:6px;border-radius:15px}
 .auth-unified .registration-portals a[aria-current=page],.bb-depth .portal-switch [aria-pressed=true] {background:var(--bb-gradient);color:#fff;border-radius:10px;box-shadow:0 3px 0 #8a18432b,0 5px 12px #a5284a22}
 .auth-unified .required-label {display:inline-block;margin-left:7px;color:#a61b48;font-size:10px;letter-spacing:.04em;background:#fce6ee;padding:3px 7px;border-radius:6px;vertical-align:middle}
+.auth-unified .student-card-upload {padding:20px;border:1px dashed #cb8da9;border-radius:17px;background:linear-gradient(135deg,#fff8fb,#f7f3ff);min-width:0}
+.auth-unified .student-card-upload input[type=file] {display:block;width:100%;padding:10px;margin-top:10px;font-size:13px;background:#fff}
+.auth-unified .student-card-upload input::file-selector-button {border:0;border-radius:8px;background:#a81d49;color:#fff;padding:9px 12px;margin-right:10px;cursor:pointer;font:inherit}
+.auth-unified .student-card-upload .field-hint {margin:10px 0 0;overflow-wrap:anywhere}
+.auth-unified .student-card-consent {display:flex;flex-direction:row;gap:10px;align-items:flex-start;margin-top:16px}
+.auth-unified .student-card-consent>span {font-size:12px;line-height:1.7}
+.auth-unified .student-card-consent input {margin-top:3px}
+.student-steps {display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px;padding:0;list-style:none;color:#6d5b76;font-size:11px}
+.student-steps li {padding:6px 9px;background:#f4eaf3;border-radius:8px}
+.student-steps li:first-child {background:#a71f4a;color:#fff}
+.bb-depth .home-assurance {display:flex;gap:7px;flex-wrap:wrap;margin:20px 0 0;color:#704960;font-size:11px}
+.bb-depth .home-assurance span {padding:6px 10px;border:1px solid #e6cddb;border-radius:30px;background:#ffffff9c}
 :is(.auth-site-footer,.workspace-unified .site-footer,.bb-depth .app-footer) {background:linear-gradient(115deg,#fff9fd,#f7f3fc);border-top:1px solid #e8dfee;color:#655b73}
 .bb-depth .messenger {border-color:#e7dcec;box-shadow:0 24px 65px -28px #6b3a7059}
 .bb-depth .chat-bubble.own {background:linear-gradient(135deg,#1c7597,#325eba)}

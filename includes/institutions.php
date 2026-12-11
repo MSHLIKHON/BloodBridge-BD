@@ -22,6 +22,12 @@ function migrate_institutions(PDO $pdo):void {
       updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       FOREIGN KEY(user_id) REFERENCES users(id)
     ) ENGINE=InnoDB");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS institution_student_cards (
+      membership_id INT UNSIGNED PRIMARY KEY,mime_type VARCHAR(50) NOT NULL,
+      size_bytes INT UNSIGNED NOT NULL,file_data MEDIUMBLOB NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY(membership_id) REFERENCES institution_memberships(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB");
     $pdo->exec("CREATE TABLE IF NOT EXISTS institution_clubs (
       club_id INT UNSIGNED PRIMARY KEY,institution_id INT UNSIGNED NOT NULL,
       linked_by INT UNSIGNED NOT NULL,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

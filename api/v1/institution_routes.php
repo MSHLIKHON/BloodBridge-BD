@@ -5,7 +5,7 @@ require_once __DIR__.'/../../includes/institutions.php';
 function institution_route(string $action,array $user,array $input):void {
     $pdo=db();
     if($action==='institution_clubs')respond(['data'=>bb_all($pdo,"SELECT c.id,c.name,i.name AS institution_name FROM institution_clubs ic JOIN clubs c ON c.id=ic.club_id JOIN institutions i ON i.id=ic.institution_id WHERE i.status='Active' AND c.status='Approved' AND ic.institution_id=? ORDER BY c.name",[(int)($_GET['institution_id']??0)])]);
-    if($action==='affiliations')respond(['data'=>bb_all($pdo,'SELECT m.id,m.institution_id,i.name,i.kind,i.status AS institution_status,m.member_role,m.status FROM institution_memberships m JOIN institutions i ON i.id=m.institution_id WHERE m.user_id=? ORDER BY i.name',[$user['id']]),'public_listing'=>(bool)(bb_one($pdo,'SELECT is_public FROM directory_preferences WHERE user_id=?',[$user['id']])['is_public']??false)]);
+    if($action==='affiliations')respond(['data'=>bb_all($pdo,'SELECT m.id,m.institution_id,i.name,i.kind,i.status AS institution_status,m.member_role,m.status,EXISTS(SELECT 1 FROM institution_student_cards c WHERE c.membership_id=m.id) AS has_student_card FROM institution_memberships m JOIN institutions i ON i.id=m.institution_id WHERE m.user_id=? ORDER BY i.name',[$user['id']]),'public_listing'=>(bool)(bb_one($pdo,'SELECT is_public FROM directory_preferences WHERE user_id=?',[$user['id']])['is_public']??false)]);
     if($action==='directory_consent') {
         if(!personal_account($user) || !is_bool($input['enabled']??null))respond(['error'=>'A personal account and true/false choice are required.'],422);
         bb_exec($pdo,'INSERT INTO directory_preferences(user_id,is_public) VALUES(?,?) ON DUPLICATE KEY UPDATE is_public=VALUES(is_public)',[$user['id'],(int)$input['enabled']]);
@@ -19,7 +19,7 @@ function institution_route(string $action,array $user,array $input):void {
     if($action==='institution_members') {
         $id=(int)($_GET['institution_id']??0);
         if(!institution_admin($pdo,$user,$id))respond(['error'=>'Institution administrator access required.'],403);
-        $members=bb_all($pdo,'SELECT m.id,m.user_id,u.full_name,m.member_role,m.status,m.student_reference FROM institution_memberships m JOIN users u ON u.id=m.user_id WHERE m.institution_id=? ORDER BY m.id DESC LIMIT 100',[$id]);
+        $members=bb_all($pdo,'SELECT m.id,m.user_id,u.full_name,m.member_role,m.status,m.student_reference,EXISTS(SELECT 1 FROM institution_student_cards c WHERE c.membership_id=m.id) AS has_student_card FROM institution_memberships m JOIN users u ON u.id=m.user_id WHERE m.institution_id=? ORDER BY m.id DESC LIMIT 100',[$id]);
         foreach($members as &$member){$member['can_review']=(int)$member['user_id']!==(int)$user['id']&&($member['member_role']!=='Administrator'||$user['role']==='admin');unset($member['user_id']);}unset($member);
         respond(['data'=>$members]);
     }

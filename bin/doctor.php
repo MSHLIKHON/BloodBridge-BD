@@ -13,7 +13,7 @@ try{
     $missing=array_diff($base,$tables);
     diagnostic(!$missing,$missing?'Base tables missing: '.implode(', ',$missing):'Base installation available');
     if($missing)echo "Run setup.php only for an uninstalled database. Existing records must be preserved.\n";
-    $missing=array_diff(['institutions','institution_memberships','directory_preferences','institution_clubs'],$tables);
+    $missing=array_diff(['institutions','institution_memberships','institution_student_cards','directory_preferences','institution_clubs'],$tables);
     diagnostic(!$missing,$missing?'Institution migration required':'Institution tables available');
     if($missing)echo "Run: php bin/migrate_institutions.php\n";
     $chatMissing=array_diff(['chat_threads','chat_messages','chat_rooms','chat_moderation','chat_reports'],$tables);

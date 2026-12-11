@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once __DIR__.'/config/app.php';
 require_once __DIR__.'/includes/auth_chrome.php';
 ?>
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Install | BloodBridge BD</title><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/auth-unified.css"><?php require __DIR__.'/includes/pwa_head.php'; ?><link rel="stylesheet" href="assets/css/depth-ui.css?v=1"></head>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Install | BloodBridge BD</title><link rel="stylesheet" href="assets/css/style.css"><link rel="stylesheet" href="assets/css/auth-unified.css"><?php require __DIR__.'/includes/pwa_head.php'; ?><link rel="stylesheet" href="assets/css/depth-ui.css?v=2"></head>
 <body class="auth-body auth-unified"><?php render_auth_header(); ?>
 <main class="auth-card setup-card verification-card"><div class="auth-brand"><span class="brand-mark"><span>+</span></span><strong>BloodBridge BD</strong></div><h1>Keep BloodBridge close</h1><p>Add the web app to your home screen. It uses the same account and database as the website.</p>
 <button class="button button-primary button-full" data-install-app hidden>Install BloodBridge</button><p data-install-status role="status">If your browser supports installation, an install button will appear here.</p>

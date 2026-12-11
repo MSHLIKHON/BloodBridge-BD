@@ -9,7 +9,7 @@ $add('runtime',version_compare(PHP_VERSION,'8.0','>=')&&extension_loaded('pdo_my
 $add('database_user',strtolower(DB_USER)!=='root'?'pass':'blocker','Use a dedicated application database account for production.');
 try{
  $pdo=db();$add('database','pass','Database connection succeeded.');
- $required=['users','hospitals','blood_requests','private_documents','blood_inventory','blood_reservations','hospital_staff_applications','institutions','institution_memberships','directory_preferences','institution_clubs','chat_threads','chat_messages','chat_rooms','chat_moderation','chat_reports'];
+ $required=['users','hospitals','blood_requests','private_documents','blood_inventory','blood_reservations','hospital_staff_applications','institutions','institution_memberships','institution_student_cards','directory_preferences','institution_clubs','chat_threads','chat_messages','chat_rooms','chat_moderation','chat_reports'];
  $missing=array_diff($required,$pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN));
  $add('schema',$missing?'blocker':'pass',$missing?'Missing tables: '.implode(', ',$missing):'Current workflow tables are available.');
  if(in_array('users',$required,true)&&!in_array('users',$missing,true)){
