@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {JSDOM}=require('jsdom');
 module.exports=async function(){
- for(const [selected,role,portal,destination] of [['seeker','seeker','personal','details'],['donor','donor','personal','details'],['student','seeker','university','account'],['hospital','hospital','hospital','hospital']]){
+ for(const [selected,role,portal,destination] of [['seeker','seeker','personal','seeker'],['donor','donor','personal','donor'],['student','seeker','university','account'],['hospital','hospital','hospital','hospital']]){
   const dom=new JSDOM('<div class="studio"></div><select id="picker"></select><div id="app"><form id="login-form"><input value="demo@example.test"><input value="fixture-password"><select id="role"><option>'+selected+'</option></select><button>Sign in</button></form></div>',{url:'http://localhost/?live=1',runScripts:'outside-only'}),w=dom.window;
   let nonce=0,signedIn=false,target=null,submitted;
   Object.assign(w,{app:w.document.querySelector('#app'),picker:w.document.querySelector('#picker'),screen:'login',role:'seeker',render:()=>{},nav:()=>[],go:s=>{target=s;}});

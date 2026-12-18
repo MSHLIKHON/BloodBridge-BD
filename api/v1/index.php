@@ -29,6 +29,7 @@ $action=(string)($_GET['action']??'session');
 $method=$_SERVER['REQUEST_METHOD'];
 $routes=['session'=>'GET','login'=>'POST','logout'=>'POST','me'=>'GET','donors'=>'GET','requests'=>'GET','request'=>'GET','respond'=>'POST','options'=>'GET','create'=>'POST'];
 $routes+=['notifications'=>'GET','read_notifications'=>'POST','history'=>'GET'];
+$routes+=['personal_overview'=>'GET'];
 $routes+=['institutions'=>'GET','public_directory'=>'GET','affiliations'=>'GET','directory_consent'=>'POST','institution_join'=>'POST','institution_members'=>'GET','institution_review'=>'POST','institution_create'=>'POST','institution_admin_assign'=>'POST','locations'=>'GET'];
 $routes+=['institution_registry'=>'GET','institution_status'=>'POST'];
 $routes+=['institution_clubs'=>'GET','institution_club_link'=>'POST','club_choices'=>'GET'];
@@ -47,7 +48,7 @@ $routes+=['map_location'=>'GET','map_location_update'=>'POST'];
 $routes+=['chats'=>'GET','chat'=>'GET','chat_open'=>'POST','chat_send'=>'POST','chat_moderate'=>'POST','chat_report'=>'POST','chat_reports'=>'GET','chat_report_resolve'=>'POST'];
 if(!isset($routes[$action])) respond(['error'=>'Endpoint not found.'],404);
 if($method!==$routes[$action]) { header('Allow: '.$routes[$action]);respond(['error'=>'Method not allowed.'],405); }
-if($action==='session') respond(['csrf_token'=>csrf_token()]);
+if($action==='session') respond(['csrf_token'=>csrf_token(),'qa_preview'=>getenv('BLOODBRIDGE_QA_PREVIEW')==='1']);
 if($action==='locations')respond(['data'=>bangladesh_location_hierarchy()]);
 if($action==='institutions')respond(['data'=>bb_all(db(),"SELECT id,name,kind FROM institutions WHERE status='Active' ORDER BY name")]);
 if($action==='public_directory') {
@@ -206,6 +207,7 @@ if(in_array($action,['affiliations','directory_consent','institution_join','inst
 if($action==='logout') {
     $_SESSION=[];session_regenerate_id(true);respond(['success'=>true,'csrf_token'=>csrf_token()]);
 }
+if($action==='personal_overview')respond(['overview'=>api_personal_overview(db(),$user)]);
 if(in_array($action,['login','me'],true)) {
     $profile=bb_one(db(),'SELECT * FROM users WHERE id=?',[$user['id']]);
     respond(['user'=>['id'=>(int)$user['id'],'name'=>$user['full_name'],'role'=>$user['role'],'blood_group'=>$user['blood_group'],'location'=>$user['location'],'university_admin'=>(bool)bb_one(db(),"SELECT m.id FROM institution_memberships m JOIN institutions i ON i.id=m.institution_id WHERE m.user_id=? AND m.member_role='Administrator' AND m.status='Approved' AND i.status='Active'",[$user['id']]),'donor_status'=>personal_account($user)?donor_effective_status($profile):null], 'csrf_token'=>csrf_token()]);
@@ -268,13 +270,9 @@ if($action==='donors') {
     $args=[];
     if($user['role']==='hospital') {$where='(b.hospital_id=? OR b.review_hospital_id=? OR b.seeker_id=?)';$args=[$user['hospital_id'],$user['hospital_id'],$user['id']];}
     elseif(personal_account($user)) {
-        $where='(b.seeker_id=? OR b.accepted_by=? OR EXISTS(SELECT 1 FROM request_responses r WHERE r.request_id=b.id AND r.responder_id=?))';
-        $args=[$user['id'],$user['id'],$user['id']];
-        $profile=bb_one(db(),'SELECT * FROM users WHERE id=?',[$user['id']]);
-        if(donor_effective_status($profile)==='Eligible') {
-            $where="($where OR (b.source_type='Donor' AND b.blood_group=? AND b.status='Pending' AND b.prescription_status='Reviewed' AND (b.expires_at IS NULL OR b.expires_at>NOW())))";
-            $args[]=$user['blood_group'];
-        }
+        $scope=$_GET['scope']??'all';
+        if(!is_string($scope))respond(['error'=>'Invalid request view.'],422);
+        respond(api_personal_requests(db(),$user,$scope,$page));
     } elseif($user['role']==='admin') $where='1=1';
     else respond(['error'=>'Access denied.'],403);
     $rows=bb_all(db(),"SELECT b.id,b.blood_group,b.units,b.location,b.source_type,b.urgency,b.status,b.prescription_status,b.created_at FROM blood_requests b WHERE $where ORDER BY b.id DESC LIMIT 21 OFFSET $offset",$args);

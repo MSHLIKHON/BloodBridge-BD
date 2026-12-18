@@ -100,7 +100,7 @@ $shownCode = is_array($demoOtp) && (int) ($demoOtp['user_id'] ?? 0) === (int) $a
 ?>
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Verify Account | BloodBridge BD</title><link rel="stylesheet" href="assets/css/style.css?v=70"><link rel="stylesheet" href="assets/css/auth-unified.css?v=1"><?php require __DIR__.'/includes/pwa_head.php'; ?><link rel="stylesheet" href="assets/css/depth-ui.css?v=2"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Verify Account | BloodBridge BD</title><link rel="stylesheet" href="assets/css/style.css?v=70"><link rel="stylesheet" href="assets/css/auth-unified.css?v=1"><?php require __DIR__.'/includes/pwa_head.php'; ?><link rel="stylesheet" href="assets/css/depth-ui.css?v=3"></head>
 <body class="auth-body auth-unified">
 <?php render_auth_header(); ?>
 <main class="auth-card setup-card verification-card">

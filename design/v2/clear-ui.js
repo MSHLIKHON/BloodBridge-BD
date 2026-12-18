@@ -1,7 +1,7 @@
 (() => {
     const paths={home:'M3 10 12 3l9 7v10H15v-7H9v7H3Z',search:'M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0',request:'M8 3h8l4 4v14H4V3h4m4 6v8m-4-4h8',community:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m18 0v-2a4 4 0 0 0-3-3.87M13 3a4 4 0 0 1 0 8M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',university:'m2 9 10-6 10 6M4 10h16M6 10v8m6-8v8m6-8v8M3 21h18',account:'M20 21a8 8 0 0 0-16 0M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',alerts:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-9 13h6',logout:'M9 4H4v16h5m6-13 5 5-5 5m-7-5h12',sms:'M21 4H3v13h5l4 4v-4h9Z',phone:'M6 3H3v4c0 8 6 14 14 14h4v-4l-5-2-2 2a15 15 0 0 1-7-7l2-2Z',whatsapp:'M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l1.7-5A8.5 8.5 0 1 1 20.5 11.5ZM8 8c.5 4 2.5 6 6.5 7l1.5-2-2-1-1 1-3-3 1-1-1-2Z'};
     const icon=name=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]||paths.request}"/></svg>`;
-    const routeIcon={public:'home',details:'request',create:'request',community:'community',account:'account',institutions:'university',alerts:'alerts',history:'phone',hospital:'university',admin:'home'};
+    const routeIcon={public:'home',seeker:'home',donor:'home',details:'request',create:'request',community:'community',account:'account',institutions:'university',alerts:'alerts',history:'phone',hospital:'university',admin:'home'};
     let signedIn=false,identityVersion=0;
     window.addEventListener('bloodbridge:identity',e=>{identityVersion++;signedIn=!!e.detail;const n=app.querySelector('.public-nav');if(n)delete n.dataset.clear;update();});
     window.BloodBridgeContact=d=>{

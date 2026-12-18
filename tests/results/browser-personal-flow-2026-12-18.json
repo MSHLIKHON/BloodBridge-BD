@@ -1,0 +1,32 @@
+{
+  "completed": "2026-12-18",
+  "environment": "Private temporary QA MariaDB and localhost:8512. Fictional records only. Real database untouched.",
+  "request_id": 2,
+  "browser_steps": [
+    "Donor personal dashboard and readiness",
+    "Matching requests separated from own offers",
+    "Offer to donate",
+    "Seeker selects offered donor",
+    "Donor confirms availability",
+    "Donor reports sample donation",
+    "Seeker confirms receipt",
+    "Completed state visible"
+  ],
+  "database_verification": {
+    "status": "Completed",
+    "outcome": "Received",
+    "history_rows": 1
+  },
+  "responsive": {
+    "desktop": [
+      1440,
+      1000
+    ],
+    "mobile": [
+      390,
+      844
+    ],
+    "dashboard_document_width": 375,
+    "form_document_width": 375
+  }
+}

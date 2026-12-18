@@ -2,6 +2,7 @@
 if (new URLSearchParams(location.search).get('live') === '1') {
     (() => {
         let csrf = '', user = null, generation = 0, createOptions = null;
+        let requestScope='mine',requestPage=1,openedRequest=null;
         const endpoint = '../../api/v1/index.php';
         const historyOption=document.createElement('option');historyOption.value='history';historyOption.textContent='21 · Donation history';picker.appendChild(historyOption);
         const connectedNav=nav;nav=function(){return [...connectedNav(),['Donation history','history']];};
@@ -18,10 +19,14 @@ if (new URLSearchParams(location.search).get('live') === '1') {
             });
             let json; try { json = await response.json(); } catch { throw Error('API unavailable. Start the PHP server from the project root.'); }
             if (json.csrf_token) csrf = json.csrf_token;
+            if(json.qa_preview&&!document.getElementById('qa-preview-notice')){
+                const notice=document.createElement('div');notice.id='qa-preview-notice';notice.className='qa-preview-notice';notice.setAttribute('role','note');notice.textContent='QA DEMO · Sample data only · Separate from your main database';banner.before(notice);
+            }
             if (!response.ok) { const error = Error(json.error || 'Connection failed.'); error.status = response.status; throw error; }
             return json;
         }
         function modeNotice() {
+            if(['seeker','donor'].includes(screen)){banner.textContent='Your personal workspace · Current account records';return;}
             if(screen==='chat'){banner.textContent='Community group & private support · Messages refresh every 3 seconds.';return;}
             if(!user&&screen==='login'){banner.textContent='Sign in to access your account. Database availability is checked when you submit.';return;}
             if(screen==='public'&&new URLSearchParams(location.search).get('demo')==='1'){banner.textContent='Demo homepage · Fictional donors for design preview · No real contact numbers or database records';return;}
@@ -41,7 +46,26 @@ if (new URLSearchParams(location.search).get('live') === '1') {
             try {
                 createOptions=await api('options');if(screen!=='create')return;
                 const options=values=>values.map(v=>`<option value="${escape(v)}">${escape(v)}</option>`).join('');
-                target.innerHTML=`<div class="eyebrow">Create a verified request</div><h1>Let’s find the help you need.</h1><p class="muted">Your prescription will be reviewed before donors can respond.</p><section class="card"><form id="live-create-form"><div class="fields"><label>Blood group<select name="blood_group">${validGroups().map(g=>`<option ${g===group?'selected':''}>${g}</option>`).join('')}</select></label><label>Blood source<select name="source_type" id="live-source"><option>Donor</option>${user.role==='hospital'?'':'<option>Blood Bank</option>'}</select></label><label>Units<input name="units" id="live-units" type="number" min="1" max="1" value="1" required></label><label>Urgency<select name="urgency"><option>Urgent</option><option>Normal</option><option>Emergency</option></select></label><label>Division<select name="division" id="live-division"><option value="">Select division</option>${options(Object.keys(createOptions.locations))}</select></label><label>District<select name="district" id="live-district" required disabled><option value="">Select division first</option></select></label><label>Area<select name="upazila" id="live-area" required disabled><option value="">Select district first</option></select></label><label>Request for<select name="patient_relation">${user.role==='hospital'?'':'<option>Self</option>'}<option>Family</option><option>Other</option></select></label></div><label id="live-bank-label" hidden>Verified blood bank<select name="hospital_id" id="live-bank" disabled><option value="">Choose a hospital</option>${createOptions.hospitals.map(h=>`<option value="${Number(h.id)}">${escape(h.name)}</option>`).join('')}</select></label><label>Prescription · JPG, PNG or PDF · maximum 2 MB<input name="prescription" type="file" accept="image/jpeg,image/png,application/pdf" required></label><label>Note (optional)<textarea name="note" maxlength="500"></textarea></label><label class="check"><input type="checkbox" name="document_consent" value="1" required>I have permission to share this prescription with authorized reviewers.</label><p class="small muted">Check your information before submitting. This saves a real request and uploads the document privately.</p><div class="row"><button class="btn primary">Submit request for review</button><button class="btn" type="button" data-go="details">Cancel</button></div><p id="live-create-error" role="alert"></p></form></section>`;
+                target.innerHTML=`<div class="eyebrow">New blood request</div><h1>Tell us what you need.</h1><p class="muted">Add the blood details, location and prescription. An authorized reviewer checks the prescription before donors can respond.</p>
+                <section class="card"><form id="live-create-form">
+                  <fieldset class="request-form-section"><legend>1 · Blood needed</legend><div class="fields">
+                    <label>Blood group<select name="blood_group">${validGroups().map(g=>`<option ${g===group?'selected':''}>${g}</option>`).join('')}</select></label>
+                    <label>Blood source<select name="source_type" id="live-source"><option>Donor</option>${user.role==='hospital'?'':'<option>Blood Bank</option>'}</select></label>
+                    <label>Units<input name="units" id="live-units" type="number" min="1" max="1" value="1" required></label>
+                    <label>Urgency<select name="urgency"><option>Urgent</option><option>Normal</option><option>Emergency</option></select></label>
+                  </div><label id="live-bank-label" hidden>Verified blood bank<select name="hospital_id" id="live-bank" disabled><option value="">Choose a hospital</option>${createOptions.hospitals.map(h=>`<option value="${Number(h.id)}">${escape(h.name)}</option>`).join('')}</select></label></fieldset>
+                  <fieldset class="request-form-section"><legend>2 · Where is blood needed?</legend><div class="fields">
+                    <label>Division<select name="division" id="live-division" required><option value="">Select division</option>${options(Object.keys(createOptions.locations))}</select></label>
+                    <label>District<select name="district" id="live-district" required disabled><option value="">Select division first</option></select></label>
+                    <label>Area<select name="upazila" id="live-area" required disabled><option value="">Select district first</option></select></label>
+                    <label>Request for<select name="patient_relation">${user.role==='hospital'?'':'<option>Self</option>'}<option>Family</option><option>Other</option></select></label>
+                  </div></fieldset>
+                  <fieldset class="request-form-section"><legend>3 · Prescription</legend>
+                    <label>Upload JPG, PNG or PDF · maximum 2 MB<input name="prescription" type="file" accept="image/jpeg,image/png,application/pdf" required></label>
+                    <label>Note (optional)<textarea name="note" maxlength="500"></textarea></label>
+                    <label class="check"><input type="checkbox" name="document_consent" value="1" required>I have permission to share this prescription with authorized reviewers.</label>
+                  </fieldset><div class="row"><button class="btn primary">Submit for review</button><button class="btn" type="button" data-go="details">Back to requests</button></div><p id="live-create-error" role="alert"></p>
+                </form></section>`;
             }catch(error){if(screen==='create')target.textContent=error.message;}
         }
         function validGroups(){return ['A+','A-','B+','B-','AB+','AB-','O+','O-'];}
@@ -80,36 +104,72 @@ if (new URLSearchParams(location.search).get('live') === '1') {
                 }
             } catch (error) { if (current === generation) target.textContent = error.message; }
         }
+        function requestCard(r){
+            const relation=!['donor','seeker'].includes(user?.role)?'Request':Number(r.is_mine)?'Your request':Number(r.is_selected)?'Your donation':r.my_response?'Your offer':'Matching request';
+            return `<article class="card personal-request-card"><div class="row between"><span class="small muted">${relation} · #${Number(r.id)}</span><span class="pill">${escape(r.status)}</span></div><div class="request-need"><strong>${escape(r.blood_group)}</strong><div>${Number(r.units)} unit(s)<p class="small muted">${escape(r.source_type)} · ${escape(r.urgency||'')}</p></div></div><p class="small muted">${escape(r.location)}</p><div class="row between"><span class="small">${Number(r.is_mine)?'Prescription: '+escape(r.prescription_status):r.my_response?escape(r.my_response):'Reviewed request'}</span><button class="btn" data-live-request="${Number(r.id)}">View request</button></div></article>`;
+        }
+        async function loadPersonalHome(){
+            const current=++generation,target=app.querySelector('.main');
+            try{
+                const {overview:d}=await api('personal_overview');
+                if(!['seeker','donor'].includes(screen)||current!==generation)return;
+                target.innerHTML=`<section class="personal-welcome"><div class="eyebrow">Your BloodBridge</div><h1>Hello, ${escape(user?.name||'there')}.</h1><p class="muted">Find the blood you need. Help when you can.</p></section><div class="personal-paths"><section class="card personal-path need-path"><span class="path-symbol" aria-hidden="true">+</span><div><span class="eyebrow">I need blood</span><h2>Find help, faster.</h2><p class="muted">Search donors and hospital stock by blood group and area.</p></div><a class="btn primary" href="../../search.php">Find blood / রক্ত খুঁজুন</a></section><section class="card personal-path give-path"><span class="path-symbol" aria-hidden="true">♡</span><div><span class="eyebrow">I want to donate</span><h2>Be someone's match.</h2><p class="muted">${escape(d.donation_hint)}</p></div>${d.can_offer?'<button class="btn primary" data-open-scope="matching">View matching requests</button>':d.active_donations?'<button class="btn" data-open-scope="donating">View my donation</button>':'<button class="btn" data-go="health">Check donation readiness</button>'}</section></div><div class="personal-summary" aria-label="Your live summary"><div><strong>${Number(d.active_requests)}</strong><span>Active blood requests</span></div><div><strong>${Number(d.active_donations)}</strong><span>Current donations</span></div><div><strong class="readiness-label">${escape(d.donor_status)}</strong><span>Donation readiness</span></div></div><section class="personal-recent"><div class="row between"><h2>Your latest requests</h2><button class="btn" data-open-scope="mine">View all</button></div>${d.recent_requests.length?`<div class="personal-request-grid">${d.recent_requests.map(requestCard).join('')}</div>`:'<section class="card"><p class="muted">No blood requests yet. Start by finding blood above.</p></section>'}</section><p class="small muted">One personal account works for seeking and donating. Hospital screening and donation intervals still apply.</p>`;
+            }catch(error){if(current===generation&&['seeker','donor'].includes(screen))target.innerHTML=`<section class="card"><h1>Your workspace is unavailable</h1><p role="alert">${escape(error.message)}</p><button class="btn" data-personal-retry>Try again</button></section>`;}
+        }
         async function loadRequests() {
             const current=++generation;
             const target = app.querySelector('.main'); if (!target) return;
+            openedRequest=null;
             target.innerHTML = '<h1>Blood requests</h1><p>Loading live records…</p>';
             try {
-                const result = await api('requests'); if (screen !== 'details' || current!==generation) return;
-                target.innerHTML = '<div class="eyebrow">Live database</div><h1>Your blood requests</h1>' + (result.data.length ? result.data.map(r => `<section class="card"><span class="pill">${escape(r.status)}</span><h2>Request #${Number(r.id)} · ${escape(r.blood_group)}</h2><p>${escape(r.source_type)} · ${Number(r.units)} unit(s) · ${escape(r.location)}</p><button class="btn primary" data-live-request="${Number(r.id)}">View details</button></section>`).join('') : '<p>No requests found for this account.</p>');
-            } catch (error) { target.textContent = error.message; }
+                const personal=['donor','seeker'].includes(user?.role);
+                const result = await api('requests',null,{page:requestPage,...(personal?{scope:requestScope}:{})}); if (screen !== 'details' || current!==generation) return;
+                const tabs=[['mine','My requests'],['donating','My donation offers'],['matching','Matching requests']];
+                const empty=requestScope==='matching'?'No matching requests right now. Check donation readiness and try another time.':requestScope==='donating'?'You have not offered to donate yet. Reviewed matching requests appear in the Matching requests tab.':'No blood requests yet. Search for blood or create your first request.';
+                target.innerHTML=`<div class="row between"><div><div class="eyebrow">Blood support</div><h1>Requests, made clear.</h1></div>${personal?'<button class="btn" data-go="create">New request</button>':''}</div>${personal?`<nav class="request-tabs" aria-label="Request views">${tabs.map(([scope,label])=>`<button type="button" data-request-scope="${scope}" aria-pressed="${requestScope===scope}">${label}</button>`).join('')}</nav>`:''}<div class="personal-request-grid">${result.data.length?result.data.map(requestCard).join(''):`<section class="card"><p class="muted">${personal?empty:'No requests found.'}</p>${personal&&requestScope==='matching'?'<button class="btn" data-go="health">Donation readiness</button>':''}</section>`}</div><nav class="request-pages" aria-label="Request pages"><button class="btn" data-request-page="-1" ${requestPage===1?'disabled':''}>Previous</button><span class="small muted">Page ${requestPage}</span><button class="btn" data-request-page="1" ${result.has_more?'':'disabled'}>Next</button></nav>`;
+            } catch (error) { if(current===generation&&screen==='details')target.innerHTML=`<section class="card"><p role="alert">${escape(error.message)}</p><button class="btn" id="live-request-back">Try again</button></section>`; }
         }
         function requestMarkup(r) {
-            const labels = { interest:'I can donate', confirm:'Confirm availability', donated:'Report donation completed', receipt:'Confirm blood received', withdraw:'Withdraw offer' };
-            return `<div class="row between"><div><div class="eyebrow">Live request #${r.id}</div><h1>${escape(r.blood_group)} · ${r.units} unit(s)</h1></div><button class="btn" id="live-request-back">All requests</button></div><section class="card"><span class="pill">${escape(r.progress)}</span><p style="margin-top:18px">${escape(r.location)} · ${escape(r.source_type)}</p><p class="muted">Prescription: ${escape(r.prescription_status)}</p><p class="small">Selected donor: ${r.selected_donor_id ? 'Donor #'+r.selected_donor_id : 'Not yet selected'}</p><div class="row">${r.actions.filter(a=>a!=='select').map(a=>`<button class="btn primary" data-live-operation="${a}" data-request-id="${r.id}">${labels[a]}</button>`).join('')}</div><p class="footer-note">These actions update the real request. Report donation or confirm receipt only after it occurred.</p></section><section class="card"><h2>Donor responses</h2>${r.responses.length?r.responses.map(d=>`<article class="record"><div class="row between"><div><h3>${escape(d.label)}</h3><span class="pill">${escape(d.response)}</span></div>${r.actions.includes('select')&&d.response==='Interested'?`<button class="btn primary" data-live-operation="select" data-request-id="${r.id}" data-candidate="${d.donor_id}">Select donor</button>`:''}</div></article>`).join(''):'<p class="muted">No donor responses yet.</p>'}</section><section class="card"><h2>Donation progress</h2><ol class="timeline"><li class="${r.selected_donor_id?'done':''}">Donor selected</li><li class="${r.donor_confirmed_at?'done':''}">Donor confirmed</li><li class="${r.donor_reported_at?'done':''}">Donation reported</li><li class="${r.status==='Completed'?'done':''}">Blood received</li></ol></section>`;
+            const labels = { interest:'Offer to donate', confirm:'Confirm I can donate', donated:'I have donated', receipt:'Confirm blood received', withdraw:'Withdraw offer' };
+            const bank=r.source_type==='Blood Bank';
+            let next='Waiting for the next update.';
+            if(r.status==='Completed')next='This request is complete. It stays in My requests.';
+            else if(['Expired','Cancelled','Rejected'].includes(r.status))next='This request is closed. Create a new request if blood is still needed.';
+            else if(r.actions.includes('receipt'))next='Your donor has reported donation. Confirm receipt only after blood has been received.';
+            else if(r.actions.includes('confirm'))next='You have been selected. Confirm whether you can attend before donating.';
+            else if(r.actions.includes('donated'))next='Coordinate with the requester and hospital. Report donation only after it happens.';
+            else if(r.prescription_status!=='Reviewed')next='The prescription needs authorized review before this request can proceed.';
+            else if(bank)next='The assigned hospital manages approval and collection for this blood-bank request.';
+            else if(r.actions.includes('select'))next=r.responses.some(d=>d.response==='Interested')?'Review the donor offers below and select one donor.':'Your request is reviewed. Waiting for matching donors to offer help.';
+            else if(r.actions.includes('interest'))next='You match this reviewed request. Offer only if you are available to help.';
+            else if(r.donor_reported_at)next='Donation has been reported. Waiting for the requester to confirm receipt.';
+            else if(r.my_response==='Interested')next='Your offer has been sent. Wait for the requester to select a donor, or withdraw if you are no longer available.';
+            else if(r.selected_donor_id)next='A donor is selected. Waiting for the next confirmation.';
+            const stages=bank?[['Prescription reviewed',r.prescription_status==='Reviewed'],['Hospital approved',['Accepted','Completed'].includes(r.status)],['Blood received',r.status==='Completed']]:[['Prescription reviewed',r.prescription_status==='Reviewed'],['Donor selected',!!r.selected_donor_id],['Donation reported',!!r.donor_reported_at],['Blood received',r.status==='Completed']];
+            return `<div class="row between"><div><div class="eyebrow">Request #${Number(r.id)}</div><h1>${escape(r.blood_group)} · ${Number(r.units)} unit(s)</h1></div><button class="btn" id="live-request-back">Back to requests</button></div><section class="card request-overview"><span class="pill">${escape(r.progress)}</span><p>${escape(r.location)} · ${escape(r.source_type)}</p><ol class="request-progress" aria-label="Request progress">${stages.map(([label,done])=>`<li class="${done?'done':''}"><span aria-hidden="true">${done?'✓':'○'}</span>${label}</li>`).join('')}</ol></section><section class="card request-next"><div class="eyebrow">Your next step</div><h2>${r.status==='Completed'?'All done.':'What happens now?'}</h2><p>${next}</p><div class="row">${['interest','confirm','donated','receipt','withdraw'].filter(a=>r.actions.includes(a)).map(a=>`<button class="btn ${a==='withdraw'?'':'primary'}" data-live-operation="${a}" data-request-id="${Number(r.id)}">${labels[a]||escape(a)}</button>`).join('')}${r.is_owner?`<a class="btn" href="../../request_edit.php?id=${Number(r.id)}">${bank?'Manage bank request':'Documents & request settings'}</a>`:''}</div></section>${bank?'':`<section class="card"><div class="row between"><h2>${r.is_owner?'Donor offers':'Your response'}</h2><span class="small muted">${r.selected_donor_id?'Selected: Donor #'+Number(r.selected_donor_id):'No donor selected yet'}</span></div>${r.responses.length?r.responses.map(d=>`<article class="record"><div class="row between"><div><h3>${escape(d.label)}</h3><span class="pill">${escape(d.response)}</span></div>${r.actions.includes('select')&&d.response==='Interested'?`<button class="btn primary" data-live-operation="select" data-request-id="${Number(r.id)}" data-candidate="${Number(d.donor_id)}">Select this donor</button>`:''}</div></article>`).join(''):'<p class="muted">No donor offers yet.</p>'}</section>`}`;
         }
         async function openRequest(id) {
             const current=++generation;
+            openedRequest=id;
             const target = app.querySelector('.main');
             target.textContent = 'Loading request…';
             try { const result = await api('request',null,{id}); if(screen==='details' && current===generation) target.innerHTML=requestMarkup(result.request); }
             catch(error){target.textContent=error.message;}
         }
         app.addEventListener('click', async e => {
+            const scope=e.target.closest('[data-open-scope],[data-request-scope]');
+            if(scope){requestScope=scope.dataset.openScope||scope.dataset.requestScope;requestPage=1;if(screen!=='details')go('details');else await loadRequests();return;}
+            const page=e.target.closest('[data-request-page]');if(page){requestPage=Math.max(1,requestPage+Number(page.dataset.requestPage));await loadRequests();return;}
+            if(e.target.closest('[data-personal-retry]')){await loadPersonalHome();return;}
             const request=e.target.closest('[data-live-request]');
             const operation=e.target.closest('[data-live-operation]');
-            if(request){await openRequest(Number(request.dataset.liveRequest));return;}
+            if(request){if(screen!=='details')go('details');await openRequest(Number(request.dataset.liveRequest));return;}
             if(e.target.id==='live-request-back'){await loadRequests();return;}
             if(!operation)return;
             operation.disabled=true;
             try {
                 const result=await api('respond',{id:Number(operation.dataset.requestId),operation:operation.dataset.liveOperation,candidate_id:Number(operation.dataset.candidate||0)});
-                if(screen==='details')app.querySelector('.main').innerHTML=requestMarkup(result.request);
+                if(screen==='details'&&openedRequest===Number(operation.dataset.requestId))app.querySelector('.main').innerHTML=requestMarkup(result.request);
                 banner.textContent='Request updated successfully in the database.';
             }catch(error){banner.textContent=error.message;operation.disabled=false;}
         });
@@ -130,7 +190,7 @@ if (new URLSearchParams(location.search).get('live') === '1') {
             e.target.disabled=true;
             try{await api('read_notifications',read?{id:Number(read.dataset.liveRead)}:{});await loadActivity('alerts');}catch(error){banner.textContent=error.message;e.target.disabled=false;}
         });
-        render = function () { previewRender(); modeNotice(); if (screen === 'public') loadDirectory(); if (screen === 'details') loadRequests(); if(screen==='create')loadCreate();if(['alerts','history'].includes(screen))loadActivity(screen); };
+        render = function () { if(screen==='search'){app.innerHTML=shell('<p>Opening live donor and blood-bank search…</p>');location.href='../../search.php';return;} if(['seeker','donor'].includes(screen)){app.innerHTML=shell('<h1>Your workspace</h1><p>Loading your account…</p>');modeNotice();loadPersonalHome();return;} previewRender(); modeNotice(); if (screen === 'public') loadDirectory(); if (screen === 'details') loadRequests(); if(screen==='create')loadCreate();if(['alerts','history'].includes(screen))loadActivity(screen); };
         app.addEventListener('submit', async e => {
             if (e.target.id !== 'login-form') return;
             e.preventDefault(); e.stopImmediatePropagation();
@@ -140,7 +200,7 @@ if (new URLSearchParams(location.search).get('live') === '1') {
             try {
                 await api('session');
                 const result = await api('login', { email: fields[0].value, password: fields[1].value, portal: selected === 'hospital' ? 'hospital' : ['student','university-admin'].includes(selected)?'university':'personal' });
-                user = result.user; role = user.role; window.dispatchEvent(new CustomEvent('bloodbridge:identity',{detail:user})); form.reset(); go(user.role==='admin'?'admin':user.role==='hospital'?'hospital':user.university_admin?'institutions':selected==='student'?'account':'details');
+                user = result.user; role = user.role; window.dispatchEvent(new CustomEvent('bloodbridge:identity',{detail:user})); form.reset(); requestScope='mine';requestPage=1; go(user.role==='admin'?'admin':user.role==='hospital'?'hospital':user.university_admin?'institutions':selected==='student'?'account':user.role==='donor'?'donor':'seeker');
             } catch (error) { banner.textContent = error.message; }
             finally { submit.disabled = false; }
         }, true);
@@ -156,7 +216,7 @@ if (new URLSearchParams(location.search).get('live') === '1') {
                 try { user = (await api('me')).user; } catch (error) { if (error.status !== 401) throw error; }
                 if(user){role=user.role;window.dispatchEvent(new CustomEvent('bloodbridge:identity',{detail:user}));}
                 if(new URLSearchParams(location.search).get('workspace')==='1'){
-                    go(!user?'login':user.role==='admin'?'admin':user.role==='hospital'?'hospital':user.university_admin?'institutions':'details');
+                    go(!user?'login':user.role==='admin'?'admin':user.role==='hospital'?'hospital':user.university_admin?'institutions':user.role==='donor'?'donor':'seeker');
                 }else render();
             } catch (error) { banner.textContent = error.message; }
         })();

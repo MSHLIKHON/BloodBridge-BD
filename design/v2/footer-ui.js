@@ -1,7 +1,7 @@
 /* One footer and one navigation treatment for every phase and live screen. */
 (() => {
     const paths={public:'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',details:'M5 3h14v18H5Zm4 5h6m-6 4h6m-6 4h4',create:'M12 5v14M5 12h14',alerts:'M6 8a6 6 0 0 1 12 0c0 6 3 7 3 9H3c0-2 3-3 3-9m4 13h4',account:'M4 21a8 8 0 0 1 16 0M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',institutions:'m2 9 10-6 10 6M4 10h16M6 10v8m6-8v8m6-8v8M3 21h18',history:'M3 12a9 9 0 1 0 3-7M3 3v6h6m3-3v6l4 2',stock:'M3 7h18v14H3Zm-1-4h20v4H2Zm7 8h6',reports:'M4 3h16v18H4Zm4 14v-4m4 4V7m4 10v-7'};
-    const svg=route=>`<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[route]||paths[route==='admin'?'public':route==='verification'||route==='hospital'?'institutions':'details']}"/></svg>`;
+    const svg=route=>`<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[route]||paths[['seeker','donor','admin'].includes(route)?'public':route==='verification'||route==='hospital'?'institutions':'details']}"/></svg>`;
     function normalize(){
         app.querySelectorAll('.public-footer').forEach(node=>node.remove());
         let footer=app.querySelector(':scope>.app-footer');

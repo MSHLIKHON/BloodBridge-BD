@@ -1,0 +1,57 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {JSDOM}=require('jsdom');
+module.exports=async function(){
+ const dom=new JSDOM('<div class="studio"></div><select id="picker"></select><div id="app"></div>',{url:'http://localhost/?live=1&workspace=1',runScripts:'outside-only'}),w=dom.window;
+ const calls=[];let checks=0,ready=true;
+ const request={id:42,blood_group:'B+',units:1,source_type:'Donor',status:'Accepted',progress:'Donor selected',location:'Fictional <img src=x> area',prescription_status:'Reviewed',selected_donor_id:5,donor_confirmed_at:'2026-01-01',donor_reported_at:null,is_owner:false,is_selected:true,responses:[{label:'Your response',response:'Selected',donor_id:5}],actions:['withdraw','donated']};
+ const card={id:42,blood_group:'B+',units:1,source_type:'Donor',status:'Pending',location:'Fictional area',urgency:'Urgent',prescription_status:'Reviewed',is_mine:1,is_selected:0};
+ Object.assign(w,{app:w.document.querySelector('#app'),picker:w.document.querySelector('#picker'),nav:()=>[],shell:content=>'<main class="main">'+content+'</main>',screen:'login',role:'seeker',group:'B+',render:()=>{w.app.innerHTML='<main class="main">Other screen</main>';},go:screen=>{w.screen=screen;w.render();}});
+ w.fetch=async url=>{
+  const query=new URL(url,w.location.href).searchParams,action=query.get('action');calls.push(Object.fromEntries(query));
+  let data={};
+  if(action==='session')data={csrf_token:'fixture'};
+  if(action==='me')data={user:{role:'seeker',name:'QA <script>person</script>'}};
+  if(action==='personal_overview')data={overview:{active_requests:2,active_donations:0,donor_status:ready?'Eligible':'Pending',can_offer:ready,donation_hint:ready?'Ready to offer':'Hospital screening required',recent_requests:[card]}};
+  if(action==='options')data={locations:{Dhaka:{Dhaka:['Badda']}},hospitals:[{id:1,name:'QA Hospital'}]};
+  if(action==='requests')data={data:[card],page:Number(query.get('page')),has_more:query.get('page')==='1'};
+  if(action==='request')data={request};
+  return {ok:true,status:200,json:async()=>data};
+ };
+ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
+ const check=(ok,name)=>{assert.ok(ok,name);checks++;};
+ try{
+  w.eval(fs.readFileSync(require('node:path').join(__dirname,'../design/v2/live-bridge.js'),'utf8'));await tick();await tick();
+  check(w.screen==='seeker','Personal login restores a real dashboard');
+  check(w.document.querySelector('.personal-summary').textContent.includes('2'),'Actual API counts rendered');
+  check(!w.document.querySelector('script'),'Account name is escaped');
+  check(w.document.querySelector('[data-open-scope="matching"]'),'Eligible user has matching-request action');
+  w.document.querySelector('[data-open-scope="matching"]').click();await tick();
+  check(calls.at(-1).scope==='matching','Donation action opens matching scope');
+  check(w.document.querySelectorAll('.request-tabs button').length===3,'Three separate request views');
+  w.document.querySelector('[data-request-scope="mine"]').click();await tick();
+  check(calls.at(-1).scope==='mine'&&calls.at(-1).page==='1','Changing scope resets pagination');
+  w.document.querySelector('[data-request-page="1"]').click();await tick();
+  check(calls.at(-1).page==='2'&&w.document.querySelector('[data-request-page="1"]').disabled,'Pagination loads next page and respects final page');
+  w.document.querySelector('[data-live-request]').click();await tick();
+  check(w.document.querySelector('.request-next').textContent.includes('Report donation only after it happens'),'Stage-specific next step rendered');
+  check(w.document.querySelector('[data-live-operation="donated"]').classList.contains('primary'),'Main action emphasized');
+  check(!w.document.querySelector('[data-live-operation="withdraw"]').classList.contains('primary'),'Withdrawal remains secondary');
+  check(w.document.querySelector('.request-next [data-live-operation]').dataset.liveOperation==='donated','Primary action appears before withdrawal');
+  check(!w.document.querySelector('img'),'Request content is escaped');
+  request.source_type='Blood Bank';request.actions=[];request.is_owner=true;request.selected_donor_id=null;
+  w.document.querySelector('#live-request-back').click();await tick();w.document.querySelector('[data-live-request]').click();await tick();
+  check(!w.document.querySelector('.request-progress').textContent.includes('Donor selected'),'Bank request has hospital progress');
+  check(w.document.querySelector('a[href*="request_edit.php"]')?.textContent==='Manage bank request','Bank request opens authorized management');
+  ready=false;w.go('seeker');await tick();
+  check(w.document.querySelector('[data-go="health"]')&&!w.document.querySelector('[data-open-scope="matching"]'),'Ineligible user is directed to readiness instead of an offer');
+  check(w.role==='seeker','Using donation tools does not change account role');
+  w.go('create');await tick();
+  check(w.document.querySelectorAll('.request-form-section').length===3,'Create form has three clear sections');
+  const source=w.document.querySelector('#live-source');source.value='Blood Bank';source.dispatchEvent(new w.Event('change',{bubbles:true}));
+  check(!w.document.querySelector('#live-bank-label').hidden&&w.document.querySelector('#live-bank').required&&w.document.querySelector('#live-units').max==='10','Bank request requires hospital and allows bank quantity');
+  source.value='Donor';source.dispatchEvent(new w.Event('change',{bubbles:true}));
+  check(w.document.querySelector('#live-bank-label').hidden&&!w.document.querySelector('#live-bank').required&&w.document.querySelector('#live-units').value==='1','Donor request hides bank fields and resets one unit');
+  return checks+' personal dashboard/request UI checks passed.';
+ }finally{w.close();}
+};

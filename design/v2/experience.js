@@ -8,7 +8,7 @@
     const icons={Home:'⌂',Requests:'♡',Create:'+',Alerts:'♧',Account:'◎',Institutions:'▥',Hospitals:'✚',Reports:'▤',Overview:'⌂',Donations:'♡',Stock:'▦'};
     nav=function(){
         const r=currentUser?.role||role;
-        return r==='admin'?[['Overview','admin'],['Institutions','institutions'],['Hospitals','verification'],['Reports','reports'],['Account','account']]:r==='hospital'?[['Overview','hospital'],['Requests','details'],['Donations','screening'],['Stock','stock'],['Account','account']]:r==='donor'?[['Home','public'],['Requests','details'],['Donations','history'],['Alerts','alerts'],['Account','account']]:[['Home','public'],['Requests','details'],['Create','create'],['Alerts','alerts'],['Account','account']];
+        return r==='admin'?[['Overview','admin'],['Institutions','institutions'],['Hospitals','verification'],['Reports','reports'],['Account','account']]:r==='hospital'?[['Overview','hospital'],['Requests','details'],['Donations','screening'],['Stock','stock'],['Account','account']]:r==='donor'?[['Home',live&&currentUser?'donor':'public'],['Requests','details'],['Donations','history'],['Alerts','alerts'],['Account','account']]:[['Home',live&&currentUser?'seeker':'public'],['Requests','details'],['Create','create'],['Alerts','alerts'],['Account','account']];
     };
     for(const [id,label]of [['account','22 · Account & university'],['institutions','23 · Institution management']]){const o=document.createElement('option');o.value=id;o.textContent=label;picker.append(o);}
     async function api(action,body,params={}){

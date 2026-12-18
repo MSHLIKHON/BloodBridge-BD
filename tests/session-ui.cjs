@@ -7,7 +7,7 @@ module.exports = async function () {
         [{role:'admin'},'admin'],
         [{role:'hospital'},'hospital'],
         [{role:'seeker',university_admin:true},'institutions'],
-        [{role:'donor'},'details'],
+        [{role:'donor'},'donor'],
         [null,'login'],
     ];
     for(const [user,expected] of cases){
