@@ -21,7 +21,7 @@ $liveVersion = $user && !empty($enableLiveUpdates) ? live_data_version((int) $us
     <link rel="stylesheet" href="assets/css/style.css?v=74">
     <?php if(!empty($workspaceDesign)): ?><link rel="stylesheet" href="assets/css/workspace-unified.css?v=1"><?php endif; ?>
     <?php if(!empty($enableMap)): ?><link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css"><?php endif; ?>
-    <link rel="stylesheet" href="assets/css/depth-ui.css?v=3">
+    <link rel="stylesheet" href="assets/css/depth-ui.css?v=4">
 </head>
 <body<?= !empty($workspaceDesign)?' class="workspace-unified"':'' ?><?= $liveVersion !== '' ? ' data-live-page data-live-version="' . e($liveVersion) . '"' : '' ?>>
 <?php require __DIR__.'/qa_notice.php'; ?>

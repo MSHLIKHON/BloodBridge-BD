@@ -217,3 +217,29 @@ body:is(.bb-depth,.auth-unified,.workspace-unified) {
 
 /* Hidden dependent fields must stay out of layout until their source is selected. */
 .bb-depth [hidden],.workspace-unified [hidden],.auth-unified [hidden] {display:none!important}
+
+/* Hospital tasks keep the three daily workflows separate from stock settings. */
+.bb-depth .hospital-tasks {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:25px 0}
+.bb-depth .hospital-task {display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin:0;min-width:0}
+.bb-depth .hospital-task h2,.bb-depth .hospital-task p {margin:0}
+.bb-depth .hospital-task p {color:#72637c;line-height:1.6;flex:1}
+.bb-depth .hospital-task .btn {max-width:100%;white-space:normal;text-align:center}
+.bb-depth .hospital-summary {margin:18px 0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.bb-depth .hospital-summary .stat {min-width:0}
+.bb-depth .hospital-summary .stat span {overflow-wrap:anywhere}
+.bb-depth .hospital-stock-warning {border-left:3px solid #d46636;padding:12px 16px;background:#fff5ee;border-radius:8px;line-height:1.8;color:#874525}
+.bb-depth .hospital-stock-warning strong {white-space:nowrap}
+.bb-depth .hospital-review-link {display:flex;align-items:center;justify-content:space-between;gap:20px}
+.bb-depth .hospital-review-link h2 {margin:0}
+.bb-depth .hospital-stock-grid {margin:22px 0}
+@media(max-width:1000px) {
+ .bb-depth .hospital-tasks {grid-template-columns:minmax(0,1fr)}
+ .bb-depth .hospital-task {gap:10px}
+}
+@media(max-width:600px) {
+ .bb-depth .hospital-summary {gap:8px}
+ .bb-depth .hospital-summary .stat {padding:12px 8px}
+ .bb-depth .hospital-summary .stat strong {font-size:24px}
+ .bb-depth .hospital-summary .stat span {font-size:11px}
+ .bb-depth .hospital-review-link {align-items:flex-start;flex-direction:column}
+}

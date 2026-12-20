@@ -95,7 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 ?>
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hospital Staff Application | BloodBridge BD</title><link rel="stylesheet" href="assets/css/style.css?v=70"><link rel="stylesheet" href="assets/css/registration-portals.css"><link rel="stylesheet" href="assets/css/auth-unified.css?v=1"><?php require __DIR__.'/includes/pwa_head.php'; ?><link rel="stylesheet" href="assets/css/depth-ui.css?v=3"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Hospital Staff Application | BloodBridge BD</title><link rel="stylesheet" href="assets/css/style.css?v=70"><link rel="stylesheet" href="assets/css/registration-portals.css"><link rel="stylesheet" href="assets/css/auth-unified.css?v=1"><?php require __DIR__.'/includes/pwa_head.php'; ?><link rel="stylesheet" href="assets/css/depth-ui.css?v=4"></head>
 <body class="auth-body auth-unified hospital-auth">
 <?php render_auth_header(); ?>
 <main class="auth-layout application-layout">

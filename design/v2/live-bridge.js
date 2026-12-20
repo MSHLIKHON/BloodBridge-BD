@@ -58,7 +58,7 @@ if (new URLSearchParams(location.search).get('live') === '1') {
                     <label>Division<select name="division" id="live-division" required><option value="">Select division</option>${options(Object.keys(createOptions.locations))}</select></label>
                     <label>District<select name="district" id="live-district" required disabled><option value="">Select division first</option></select></label>
                     <label>Area<select name="upazila" id="live-area" required disabled><option value="">Select district first</option></select></label>
-                    <label>Request for<select name="patient_relation">${user.role==='hospital'?'':'<option>Self</option>'}<option>Family</option><option>Other</option></select></label>
+                    <label>Request for<select name="patient_relation">${user.role==='hospital'?'<option value="Other">Patient</option>':'<option>Self</option><option>Family</option><option>Other</option>'}</select></label>
                   </div></fieldset>
                   <fieldset class="request-form-section"><legend>3 · Prescription</legend>
                     <label>Upload JPG, PNG or PDF · maximum 2 MB<input name="prescription" type="file" accept="image/jpeg,image/png,application/pdf" required></label>

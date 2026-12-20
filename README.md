@@ -36,6 +36,14 @@ The create form is grouped into blood need, location, and prescription. Clinical
 
 The configured main MySQL server was stopped during this pass. Native testing and the visible preview use a separate temporary password-protected QA database with fictional records, labelled **QA DEMO** by the server environment flag `BLOODBRIDGE_QA_PREVIEW=1`. The preview currently runs at `http://127.0.0.1:8512/design/v2/index.html?live=1&workspace=1`. Temporary runtime files are private and outside Git; the original database/configuration were not changed. For the usual installation, start its configured MySQL server and use `bin/start-preview.sh`. Providers, hosting and physical-phone acceptance remain separate release work.
 
+## Hospital workspace review — 20 December 2026
+
+The connected hospital overview separates patient requests, donor appointments and reservations into three task cards. Stock is summarized instead of repeating every group on the dashboard; the stock page has all-group and attention-only views. Transaction type guides Add/Remove, while the existing server still enforces stock direction and reserved-unit limits. Loading failures have a retry, and late save/load responses cannot overwrite another screen. Hospital request forms show **Patient** (stored as `Other`) rather than defaulting to Family; prescription and consent requirements remain in place.
+
+Validation: [11 UI suites](tests/results/hospital-ui-2026-12-20.json), including 28 hospital workspace and 7 patient-form checks; [native hospital service regression](tests/results/hospital-native-2026-12-20.json); and [browser review](tests/results/browser-hospital-2026-12-20.json), including stock save and a 390px mobile layout. The old temporary QA instance had missing system files; testing used a fresh private fictional QA instance and did not change the original installation. This is not a production or physical-phone acceptance result.
+
+The current remaining work, review order and provisional effort estimate are in [বাকি কাজের তালিকা](docs/REMAINING_WORK_BN.md).
+
 ## Release configuration audit
 
 Run `/Applications/XAMPP/xamppfiles/bin/php bin/release_check.php` locally, or `php bin/release_check.php --json` on the target host. It checks runtime support, database connectivity/current tables, use of the root database user and active standard demo credentials. It reports real OTP delivery as an unfinished blocker and target-host / physical-device checks as manual. It changes no records and prints no credentials. Exit code 1 is expected while release requirements remain incomplete. This audit cannot certify a deployment.

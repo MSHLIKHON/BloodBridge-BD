@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-20",
+  "environment": "Separate localhost:8512 fictional QA database. Original installation unchanged.",
+  "checks": [
+    "Hospital portal sign-in and connected overview",
+    "Three separate task cards",
+    "Attention filter shows A-, B-, AB-, O- with zero available",
+    "Expired transaction selects Remove and disables Add",
+    "Patient request label submits relation Other and only donor source",
+    "One bottom navigation at 390px",
+    "No horizontal overflow on overview/request form at 390px",
+    "Desktop overview reviewed at 1440x1000",
+    "Fictional stock Correction Add 1 saved: A+ available 5 to 6, total available 21 to 22",
+    "Returning to overview shows updated available total"
+  ],
+  "mobile": {
+    "viewport": 390,
+    "overview_document_width": 390,
+    "create_document_width": 390
+  },
+  "limitations": [
+    "No actual patient data or clinical decision",
+    "No physical Android/iPhone acceptance",
+    "No real provider/hosting acceptance"
+  ]
+}

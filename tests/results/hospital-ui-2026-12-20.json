@@ -1,0 +1,56 @@
+[
+  {
+    "test": "admin-ui.cjs",
+    "passed": true
+  },
+  {
+    "test": "chat-ui.cjs",
+    "passed": true,
+    "result": "60 messenger UI checks passed with draft isolation and network recovery including hide/restore controls: left/right bubbles, private support switch, escaped messages and sign-in gate."
+  },
+  {
+    "test": "footer-ui.cjs",
+    "passed": true,
+    "result": "35 footer/navigation assertions passed across seven screens, login and async shell replacement."
+  },
+  {
+    "test": "header-identity.cjs",
+    "passed": true,
+    "result": "6 header identity checks passed, including immediate navigation updates and stale guest-response rejection."
+  },
+  {
+    "test": "hospital-request-ui.cjs",
+    "passed": true,
+    "result": "7 hospital patient-request checks passed: patient relation, donor source, one unit, required prescription and consent."
+  },
+  {
+    "test": "hospital-ui.cjs",
+    "passed": true,
+    "result": "28 hospital UI checks passed: task paths, stock attention filters, transaction direction, code requirement, escaped retry and stale-response isolation."
+  },
+  {
+    "test": "login-refresh.cjs",
+    "passed": true,
+    "result": "16 login checks passed: fresh session token and correct portal/destination for four account types."
+  },
+  {
+    "test": "personal-ui.cjs",
+    "passed": true,
+    "result": "20 personal dashboard/request UI checks passed."
+  },
+  {
+    "test": "pwa.cjs",
+    "passed": true,
+    "result": "9 PWA checks passed: manifest, icons, offline-only caching, cache ownership, API/POST bypass and navigation fallback."
+  },
+  {
+    "test": "role-ui.cjs",
+    "passed": true,
+    "result": "8 role-preservation checks passed across live and design modes."
+  },
+  {
+    "test": "session-ui.cjs",
+    "passed": true,
+    "result": "Session restoration passed for admin, hospital, university admin, donor and guest."
+  }
+]
