@@ -44,6 +44,14 @@ Validation: [11 UI suites](tests/results/hospital-ui-2026-12-20.json), including
 
 The current remaining work, review order and provisional effort estimate are in [বাকি কাজের তালিকা](docs/REMAINING_WORK_BN.md).
 
+## Common Home and University workspace — 28 December 2026
+
+The root address now opens one public Home for every account. Its two primary Bangla actions are blood search and donation; searching does not require sign-in. The public menu separates guest navigation from signed-in workspaces, with three/four evenly sized bottom items and optional advanced search filters. The user’s lasting usability requirements are recorded in [Design requirements](docs/DESIGN_REQUIREMENTS_BN.md).
+
+Students see their own membership status, reference, reviewer note, private ID-card link and next steps. General users do not need university membership to request or donate blood. University reviewers start with pending applications, get per-institution counts, explicit decisions/reasons and 20-item pages. Main Admin institution settings remain separate collapsed sections. Reviewer APIs still enforce assignment, suspension, self-review and administrator restrictions. A pending University portal login still receives 403; its explicit status button retries the existing personal portal to show only the owner’s account. This does not grant review access. The shared account sign-out handler now sends one logout instead of two.
+
+Validation: [UI suites](tests/results/university-ui-2026-12-28.json), [97 native/HTTP checks](tests/results/university-native-2026-12-28.json), and [browser walkthrough](tests/results/browser-university-2026-12-28.json). The browser used fictional QA records, checked membership approval through to student visibility, and reviewed 390px Home/student/reviewer layouts. Original installation records were not changed. Physical-device, real OTP and deployed-server acceptance remain separate. Full Bangla localization and the remaining Main Admin/page design review are still pending.
+
 ## Release configuration audit
 
 Run `/Applications/XAMPP/xamppfiles/bin/php bin/release_check.php` locally, or `php bin/release_check.php --json` on the target host. It checks runtime support, database connectivity/current tables, use of the root database user and active standard demo credentials. It reports real OTP delivery as an unfinished blocker and target-host / physical-device checks as manual. It changes no records and prints no credentials. Exit code 1 is expected while release requirements remain incomplete. This audit cannot certify a deployment.

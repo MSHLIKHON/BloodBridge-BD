@@ -39,10 +39,32 @@ try{
     institution_join($pdo,$other,$b,'OTHER-QA');$otherMembership=(int)$pdo->lastInsertId();
     org_check(org_denied(fn()=>institution_review($pdo,$coordinator,$otherMembership,'Approved','Wrong university')),'Cross-institution review denied');
     org_check(org_denied(fn()=>institution_review($pdo,$coordinator,$adminMembership,'Rejected','Own privilege')),'University admin cannot alter own privilege');
+    $all=institution_member_page($pdo,$coordinator,$a);
+    org_check(count($all['data'])===2&&$all['counts']['Approved']===2,'Assigned reviewer sees exact institution counts');
+    org_check(count(array_filter($all['data'],fn($m)=>$m['can_review']))===1,'Reviewer cannot act on own administrator membership');
+    org_check(org_denied(fn()=>institution_member_page($pdo,$student,$a)),'Student cannot read member references');
+    org_check(org_denied(fn()=>institution_member_page($pdo,$coordinator,$b)),'Review queue stays inside assigned university');
+    org_check(org_denied(fn()=>institution_member_page($pdo,$hospital,$a)),'Hospital cannot read university review queue');
+    org_check(org_denied(fn()=>institution_member_page($pdo,$coordinator,$a,'unknown')),'Unknown status filter rejected');
+    org_check(org_denied(fn()=>institution_member_page($pdo,$coordinator,$a,'all',0)),'Invalid page rejected');
+    for($n=1;$n<=23;$n++){
+        bb_exec($pdo,"INSERT INTO users(full_name,email,password_hash,role,location) VALUES(?,?,'unusable-qa-hash','seeker','Fictional QA area')",['Fictional Queue Student '.$n,'queue'.$n.'@bloodbridge.test']);$uid=(int)$pdo->lastInsertId();
+        bb_exec($pdo,"INSERT INTO institution_memberships(institution_id,user_id,member_role,status,student_reference) VALUES(?,?,'Student','Pending',?)",[$a,$uid,'QA-QUEUE-'.$n]);
+    }
+    $first=institution_member_page($pdo,$coordinator,$a,'Pending');$second=institution_member_page($pdo,$coordinator,$a,'Pending',2);
+    org_check(count($first['data'])===20&&$first['has_more']&&count($second['data'])===3&&!$second['has_more'],'Pending queue has bounded nonempty second page');
+    org_check($first['counts']['Pending']===23&&$first['counts']['Approved']===2,'Counts span all pages without mixing status filter');
+    org_check(!array_intersect(array_column($first['data'],'id'),array_column($second['data'],'id')),'Review pages do not repeat members');
+    org_check(count(array_filter($first['data'],fn($m)=>$m['status']!=='Pending'))===0,'Pending filter excludes approved members');
+    org_check(institution_member_page($pdo,$coordinator,$a,'Rejected')['data']===[],'Empty filtered queue returns no other statuses');
+    org_check(!str_contains(json_encode($first),'password_hash')&&!str_contains(json_encode($first),'@bloodbridge.test')&&!str_contains(json_encode($first),'file_data'),'Review queue omits account credentials and card contents');
+    org_check(institution_member_page($pdo,$admin,$b,'all')['counts']['Pending']===1,'Main admin can choose another institution without merged counts');
     institution_review($pdo,$admin,$adminMembership,'Rejected','Central admin revoked access');
     org_check(!institution_admin($pdo,$coordinator,$a),'Central revocation immediately enforced');
+    org_check(org_denied(fn()=>institution_member_page($pdo,$coordinator,$a)),'Revoked administrator cannot read queue');
     bb_exec($pdo,"UPDATE institution_memberships SET status='Approved' WHERE id=?",[$adminMembership]);bb_exec($pdo,"UPDATE institutions SET status='Suspended' WHERE id=?",[$a]);
     org_check(!institution_admin($pdo,$coordinator,$a),'Institution suspension revokes delegated access');
+    org_check(org_denied(fn()=>institution_member_page($pdo,$coordinator,$a)),'Suspended institution has no delegated queue access');
     org_check((int)$pdo->query('SELECT COUNT(*) FROM directory_preferences')->fetchColumn()===0,'No automatic public listing for real members');
     org_check(bb_one($pdo,'SELECT role FROM users WHERE id=?',[$coordinator['id']])['role']==='seeker','Existing account role preserved');
 }catch(Throwable $e){fwrite(STDERR,$e->getMessage().PHP_EOL);$failed=true;}

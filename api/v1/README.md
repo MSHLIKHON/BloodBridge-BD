@@ -456,3 +456,9 @@ The member-list response now includes a server-derived `can_review` flag. UI no 
 ### Backup / restore readiness — 10 December 2026
 
 Added `bin/backup_database.php` and isolated `tests/backup_restore.php`. Eight native checks passed: dump, checksum, 0600 file mode, gzip readability, overwrite rejection, project-path rejection, byte-identical binary document restoration and unchanged source. Only disposable QA databases were restored. Production hosting, off-machine encrypted backup storage and actual Email/SMS provider delivery remain pending.
+
+### University review queue
+
+`GET action=institution_members&institution_id=ID&status=Pending&page=1` accepts `Pending`, `Approved`, `Rejected` or `all` (default), and pages 1–1000. Assigned approved administrators of an active institution or Main Admin receive at most 20 safe member rows, `counts`, `page`, `status` and `has_more`. Counts remain scoped to the selected institution, independently of the status filter. Responses omit user IDs, contact/account credentials and card contents. Private card download retains its separate authorization endpoint. `affiliations` includes only the signed-in owner’s membership references and reviewer notes.
+
+A University portal login without approved active membership still returns 403 and code `university_membership_pending`. The UI can explicitly use the existing personal login to show that owner’s application status; it does not unlock institution review.

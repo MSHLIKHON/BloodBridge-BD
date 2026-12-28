@@ -26,6 +26,7 @@ module.exports=async function(){
   await new Promise(resolve=>setTimeout(resolve,0));
   assert.equal(w.app.querySelectorAll('.bottom').length,1);
   assert.equal(w.app.querySelectorAll('.app-footer').length,1);
-  return '35 footer/navigation assertions passed across seven screens, login and async shell replacement.';
+  for(const count of [3,4]){w.nav=()=>Array.from({length:count},(_,i)=>['Item '+i,'public']);w.render();assert.match(w.app.querySelector('.bottom').style.gridTemplateColumns,new RegExp('repeat\\('+count));assert.equal(w.app.querySelectorAll('.bottom button').length,count);}
+  return '39 footer/navigation assertions passed across seven screens, login and async shell replacement.';
  }finally{w.close();}
 };

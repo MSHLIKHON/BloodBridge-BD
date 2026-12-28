@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-28",
+  "environment": "Private fictional QA MariaDB and localhost:8512. Original installation unchanged.",
+  "checks": [
+    "Reference public page reviewed without submitting any form",
+    "Root opens the common Home",
+    "Two primary Bangla Home actions and optional extra filters",
+    "Blood search can be opened without login",
+    "Pending University portal login denied; explicit personal-status button opens own account",
+    "Student sees Pending status and own private-card link",
+    "Assigned university reviewer sees one permitted institution",
+    "Explicit fictional approval and reference saved; pending count 1 to 0, approved count 1 to 2",
+    "Approved student can use University portal and sees reviewer note and linked club",
+    "Student sign-in works after the shared signout handler fix; exact single-request ownership is separately covered by signout-ui.cjs"
+  ],
+  "responsive": {
+    "viewport": 390,
+    "reviewer_document_width": 375,
+    "student_document_width": 375,
+    "home_document_width": 375,
+    "one_bottom_navigation": true,
+    "signed_in_public_items": 4,
+    "guest_items_tested_by_UI_suite": 3
+  },
+  "limitations": [
+    "Fictional identity evidence only; no real admissions/identity decision",
+    "Physical phones and production deployment not tested",
+    "Only updated areas have Bangla copy; full localization remains pending"
+  ]
+}

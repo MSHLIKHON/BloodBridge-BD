@@ -48,6 +48,24 @@ function institution_admin(PDO $pdo,array $actor,int $institution):bool {
     if($actor['role']==='admin')return true;
     return personal_account($actor) && bb_one($pdo,"SELECT m.id FROM institution_memberships m JOIN institutions i ON i.id=m.institution_id WHERE m.user_id=? AND m.institution_id=? AND m.member_role='Administrator' AND m.status='Approved' AND i.status='Active'",[$actor['id'],$institution])!==null;
 }
+/** A bounded review queue; references remain restricted to assigned reviewers. */
+function institution_member_page(PDO $pdo,array $actor,int $institution,string $status='all',int $page=1):array {
+    if(!in_array($status,['all','Pending','Approved','Rejected'],true)||$page<1||$page>1000)throw new DomainException('Choose a valid membership view.');
+    if($institution<1||!institution_admin($pdo,$actor,$institution))throw new DomainException('Institution administrator access required.');
+    if(!bb_one($pdo,'SELECT id FROM institutions WHERE id=?',[$institution]))throw new DomainException('Institution unavailable.');
+    $counts=['Pending'=>0,'Approved'=>0,'Rejected'=>0];
+    foreach(bb_all($pdo,'SELECT status,COUNT(*) AS n FROM institution_memberships WHERE institution_id=? GROUP BY status',[$institution])as $row)$counts[$row['status']]=(int)$row['n'];
+    $args=[$institution];$where='m.institution_id=?';
+    if($status!=='all'){$where.=' AND m.status=?';$args[]=$status;}
+    $offset=($page-1)*20;
+    $members=bb_all($pdo,"SELECT m.id,m.user_id,u.full_name,m.member_role,m.status,m.student_reference,
+        EXISTS(SELECT 1 FROM institution_student_cards c WHERE c.membership_id=m.id) AS has_student_card
+        FROM institution_memberships m JOIN users u ON u.id=m.user_id WHERE $where
+        ORDER BY CASE WHEN m.status='Pending' THEN 0 ELSE 1 END,m.id DESC LIMIT 21 OFFSET $offset",$args);
+    $more=count($members)>20;$members=array_slice($members,0,20);
+    foreach($members as &$member){$member['can_review']=(int)$member['user_id']!==(int)$actor['id']&&($member['member_role']!=='Administrator'||$actor['role']==='admin');unset($member['user_id']);}unset($member);
+    return ['data'=>$members,'counts'=>$counts,'page'=>$page,'has_more'=>$more,'status'=>$status];
+}
 function institution_join(PDO $pdo,array $actor,int $institution,string $reference):void {
     if(!personal_account($actor))throw new DomainException('Use a personal account to join an institution.');
     $reference=trim($reference);

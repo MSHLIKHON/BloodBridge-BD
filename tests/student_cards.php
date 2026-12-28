@@ -76,6 +76,25 @@ try{
         card_check($response['status']===$expected,'HTTP card access scope '.$person['email']);
         if($expected===200){card_check($response['body']===$png,'HTTP authorized download preserves bytes');card_check((bool)array_filter($response['headers'],fn($h)=>stripos($h,'Cache-Control: private, no-store')===0),'HTTP card response is never publicly cached');}
     }
+    $jar=[];$root=card_http($base.'/',$jar);card_check($root['status']===302&&(bool)array_filter($root['headers'],fn($h)=>stripos($h,'Location: design/v2/index.html?live=1')===0),'Root opens the common public homepage');
+    $session=card_http($base.'/api/v1/index.php?action=session',$jar);$csrf=json_decode($session['body'],true)['csrf_token'];
+    $pendingLogin=card_http($base.'/api/v1/index.php?action=login',$jar,'POST',json_encode(['email'=>$owner['email'],'password'=>'donor123','portal'=>'university']),['Content-Type: application/json','X-CSRF-Token: '.$csrf]);
+    card_check($pendingLogin['status']===403&&json_decode($pendingLogin['body'],true)['code']==='university_membership_pending','Pending university login retains approval gate with actionable code');
+    $session=card_http($base.'/api/v1/index.php?action=session',$jar);$csrf=json_decode($session['body'],true)['csrf_token'];
+    $personalLogin=card_http($base.'/api/v1/index.php?action=login',$jar,'POST',json_encode(['email'=>$owner['email'],'password'=>'donor123','portal'=>'personal']),['Content-Type: application/json','X-CSRF-Token: '.$csrf]);
+    card_check($personalLogin['status']===200,'Pending member may sign into existing personal account');
+    $aff=card_http($base.'/api/v1/index.php?action=affiliations',$jar);$affData=json_decode($aff['body'],true)['data'];
+    card_check(count($affData)===1&&$affData[0]['student_reference']==='FICTIONAL-CARD-1'&&$affData[0]['status']==='Pending','Owner sees only own reference and pending membership');
+    card_check(!str_contains($aff['body'],'file_data')&&!str_contains($aff['body'],'FICTIONAL-HTTP-1'),'Affiliations omit card bytes and other student references');
+    $denied=card_http($base.'/api/v1/index.php?action=institution_members&institution_id='.$a,$jar);card_check($denied['status']===403,'Personal status login does not grant review queue access');
+    $jar=[];$session=card_http($base.'/api/v1/index.php?action=session',$jar);$csrf=json_decode($session['body'],true)['csrf_token'];
+    $reviewLogin=card_http($base.'/api/v1/index.php?action=login',$jar,'POST',json_encode(['email'=>$reviewer['email'],'password'=>'seeker123','portal'=>'university']),['Content-Type: application/json','X-CSRF-Token: '.$csrf]);
+    card_check($reviewLogin['status']===200,'Approved assigned reviewer uses University portal');
+    $queue=card_http($base.'/api/v1/index.php?action=institution_members&institution_id='.$a.'&status=Pending&page=1',$jar);$queueData=json_decode($queue['body'],true);
+    card_check($queue['status']===200&&$queueData['page']===1&&$queueData['counts']['Pending']===2&&count($queueData['data'])===2,'HTTP queue returns exact scoped status counts and page');
+    $badPage=card_http($base.'/api/v1/index.php?action=institution_members&institution_id='.$a.'&page=0',$jar);card_check($badPage['status']===422,'HTTP queue rejects invalid page');
+    $badScope=card_http($base.'/api/v1/index.php?action=institution_members&institution_id='.$a.'&status=unknown',$jar);card_check($badScope['status']===422,'HTTP queue rejects invalid status');
+    $root=card_http($base.'/',$jar);card_check($root['status']===302&&(bool)array_filter($root['headers'],fn($h)=>stripos($h,'Location: design/v2/index.html?live=1')===0),'Signed-in root uses the same public homepage');
     $jar=[];$guest=card_http($base.'/student_card.php?membership_id='.$mid,$jar);card_check($guest['status']===302,'Anonymous card access requires sign in');
     echo $checks.' student-card checks passed.'.PHP_EOL;
 }catch(Throwable $e){fwrite(STDERR,$e->getMessage().PHP_EOL);$failed=true;}

@@ -1,7 +1,5 @@
 <?php
-/** File purpose: Index handles the corresponding BloodBridge BD web workflow. */
+/** Everyone enters through the same public homepage; private workspaces require sign-in. */
 declare(strict_types=1);
-
-require_once __DIR__ . '/includes/auth.php';
-
-redirect(logged_in() ? 'dashboard.php' : 'login.php');
+header('Location: design/v2/index.html?live=1',true,302);
+exit;

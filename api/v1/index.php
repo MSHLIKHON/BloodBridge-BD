@@ -79,7 +79,7 @@ if($action==='login') {
     if(!$result['success']) respond(['error'=>$result['error']],401);
     if($portal==='university'){
         $membership=bb_one(db(),"SELECT m.id FROM institution_memberships m JOIN institutions i ON i.id=m.institution_id WHERE m.user_id=? AND m.status='Approved' AND i.status='Active' LIMIT 1",[$result['user']['id']]);
-        if(!$membership){unset($_SESSION['user']);session_regenerate_id(true);respond(['error'=>'University access is pending approval. Your university administrator must verify your student membership.','csrf_token'=>csrf_token()],403);}
+        if(!$membership){unset($_SESSION['user']);session_regenerate_id(true);respond(['code'=>'university_membership_pending','error'=>'University access is pending approval. Your university administrator must verify your student membership.','csrf_token'=>csrf_token()],403);}
     }
 }
 if(!logged_in()) respond(['error'=>'Sign in to continue.'],401);

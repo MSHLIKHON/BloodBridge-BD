@@ -243,3 +243,29 @@ body:is(.bb-depth,.auth-unified,.workspace-unified) {
  .bb-depth .hospital-summary .stat span {font-size:11px}
  .bb-depth .hospital-review-link {align-items:flex-start;flex-direction:column}
 }
+
+/* Student status stays visible; review actions open one application at a time. */
+.bb-depth .university-membership {padding:22px 0;overflow-wrap:anywhere}
+.bb-depth .university-membership h3,.bb-depth .university-member h3 {margin:0;overflow-wrap:anywhere}
+.bb-depth .university-membership p {line-height:1.8}
+.bb-depth .membership-review-note {padding:12px 16px;background:#f6f1fa;border-radius:12px;border-left:3px solid #9d62a5}
+.bb-depth .university-join {margin-top:20px;border-top:1px solid #e8dfec;padding-top:20px}
+.bb-depth .university-counts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+.bb-depth .university-counts>div {padding:16px;background:linear-gradient(130deg,#fff6fa,#f3f0fe);border:1px solid #eaddf0;border-radius:16px;min-width:0}
+.bb-depth .university-counts strong {display:block;font-size:29px;color:#913253}
+.bb-depth .university-counts span {font-size:13px;color:#655875;overflow-wrap:anywhere}
+.bb-depth .university-member {padding:22px 0}
+.bb-depth .university-member details {margin-top:14px}
+.bb-depth .university-member .member-review {margin-top:20px}
+.bb-depth .university-member .disclosure-content {max-width:680px}
+.bb-depth .university-empty {padding:24px 0;color:#655875;line-height:1.8}
+.bb-depth .workspace-error {color:#a21c40;line-height:1.6}
+@media(max-width:760px) {
+ .bb-depth .university-tabs {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bb-depth .university-counts {gap:7px}
+ .bb-depth .university-counts>div {padding:12px 9px}
+ .bb-depth .university-counts strong {font-size:25px}
+ .bb-depth .university-counts span {font-size:12px}
+ .bb-depth .university-review-desk {padding:20px 16px}
+ .bb-depth .university-membership .row,.bb-depth .university-member .row {gap:12px;flex-wrap:wrap}
+}

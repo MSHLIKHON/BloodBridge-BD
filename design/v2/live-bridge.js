@@ -22,7 +22,7 @@ if (new URLSearchParams(location.search).get('live') === '1') {
             if(json.qa_preview&&!document.getElementById('qa-preview-notice')){
                 const notice=document.createElement('div');notice.id='qa-preview-notice';notice.className='qa-preview-notice';notice.setAttribute('role','note');notice.textContent='QA DEMO · Sample data only · Separate from your main database';banner.before(notice);
             }
-            if (!response.ok) { const error = Error(json.error || 'Connection failed.'); error.status = response.status; throw error; }
+            if (!response.ok) { const error = Error(json.error || 'Connection failed.'); error.status = response.status; error.code=json.code||''; throw error; }
             return json;
         }
         function modeNotice() {
@@ -196,15 +196,16 @@ if (new URLSearchParams(location.search).get('live') === '1') {
             e.preventDefault(); e.stopImmediatePropagation();
             const form = e.target, fields = form.querySelectorAll('input');
             const selected = document.getElementById('role').value;
-            const submit = form.querySelector('button'); submit.disabled = true;
+            const submit = form.querySelector('button'); submit.disabled = true;document.getElementById('membership-status-login')?.remove();
             try {
                 await api('session');
                 const result = await api('login', { email: fields[0].value, password: fields[1].value, portal: selected === 'hospital' ? 'hospital' : ['student','university-admin'].includes(selected)?'university':'personal' });
-                user = result.user; role = user.role; window.dispatchEvent(new CustomEvent('bloodbridge:identity',{detail:user})); form.reset(); requestScope='mine';requestPage=1; go(user.role==='admin'?'admin':user.role==='hospital'?'hospital':user.university_admin?'institutions':selected==='student'?'account':user.role==='donor'?'donor':'seeker');
-            } catch (error) { banner.textContent = error.message; }
+                user = result.user; role = user.role; window.dispatchEvent(new CustomEvent('bloodbridge:identity',{detail:user})); form.reset(); requestScope='mine';requestPage=1; const ownStatus=form.dataset.membershipStatus==='1';delete form.dataset.membershipStatus;go(user.role==='admin'?'admin':user.role==='hospital'?'hospital':ownStatus?'account':user.university_admin?'institutions':selected==='student'?'account':user.role==='donor'?'donor':'seeker');
+            } catch (error) { banner.textContent = error.message;if(error.code==='university_membership_pending'){banner.textContent='বিশ্ববিদ্যালয়ের অনুমোদন এখনো হয়নি। নিজের অ্যাকাউন্টে আবেদনের অবস্থা দেখতে পারবেন।';const statusButton=document.createElement('button');statusButton.type='button';statusButton.className='btn primary';statusButton.id='membership-status-login';statusButton.textContent='আমার আবেদনের অবস্থা দেখুন';form.after(statusButton);} }
             finally { submit.disabled = false; }
         }, true);
         app.addEventListener('click', async e => {
+            if(e.target.id==='membership-status-login'){const form=document.getElementById('login-form');document.getElementById('role').value='seeker';app.querySelectorAll('#portal-switch button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.portal==='seeker')));form.dataset.membershipStatus='1';form.requestSubmit();return;}
             const signout = e.target.closest('[data-go="login"]');
             if (!signout || !user || !signout.closest('.side')) return;
             e.preventDefault(); e.stopImmediatePropagation();
