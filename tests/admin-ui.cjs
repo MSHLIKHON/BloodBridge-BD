@@ -13,17 +13,29 @@ module.exports = async function () {
     };
     try {
         w.eval(source);w.render();await tick();
-        assert.match(w.app.textContent,/One network/);
-        assert.match(w.app.textContent,/4/);
+        assert.equal(w.app.querySelectorAll(".admin-task-link").length,3);
+        assert.deepEqual([...w.app.querySelectorAll(".admin-task-link strong")].map(el=>el.textContent),["2","3","1"]);
         w.screen='users';w.render();await tick();
         assert.equal(w.app.querySelectorAll('img').length,0);
         assert.match(w.app.textContent,/<img src=x/);
         assert.equal(w.app.querySelector('[data-operation="block"]').dataset.adminAccount,'2');
         let release;
+        const originalFetch=w.fetch;
+        w.fetch=async url=>url.includes('search=old')?new Promise(resolve=>{release=resolve;}):originalFetch(url);
+        const form=w.document.querySelector('#admin-account-search');
+        for(const search of ['old','new']){
+            form.elements.search.value=search;
+            form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+        }
+        await tick();
+        release({ok:true,json:async()=>({data:[]})});
+        await tick();
+        assert.ok(w.app.querySelector('[data-operation="block"]'));
+
         w.fetch=()=>new Promise(resolve=>{release=resolve;});
         w.render();w.screen='public';w.app.innerHTML='<main class="main">Public home</main>';
         release({ok:true,json:async()=>({csrf_token:'test'})});await tick();
         assert.equal(w.app.textContent,'Public home');
-        console.log('6 admin interface checks passed.');
+        console.log('7 admin interface checks passed.');
     } finally {w.close();}
 };

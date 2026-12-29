@@ -151,10 +151,31 @@ if(in_array($action,['admin_overview','admin_accounts','admin_account_update'],t
         try{api_admin_account(db(),$user,$id,$op);respond(['success'=>true]);}catch(DomainException $e){respond(['error'=>$e->getMessage()],409);}
     }
     if($action==='admin_accounts'){
-        $search=trim((string)($_GET['search']??''));if(strlen($search)>120)respond(['error'=>'Search is too long.'],422);
-        respond(['data'=>bb_all(db(),'SELECT id,full_name,email,role,account_status,email_verified,phone_verified,locked_until FROM users WHERE LOCATE(?,full_name)>0 OR LOCATE(?,email)>0 ORDER BY id DESC LIMIT 100',[$search,$search])]);
+        $search=$_GET['search']??'';
+        $page=filter_var($_GET['page']??1,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>1000]]);
+        if(!is_string($search)||mb_strlen($search)>120||!$page)respond(['error'=>'Invalid search or page.'],422);
+        $search=trim($search);
+        $offset=($page-1)*20;
+        $rows=bb_all(db(),"SELECT id,full_name,email,role,account_status,email_verified,phone_verified,
+            IF(locked_until>NOW(),locked_until,NULL) AS locked_until
+            FROM users WHERE LOCATE(?,full_name)>0 OR LOCATE(?,email)>0 ORDER BY id DESC LIMIT 21 OFFSET $offset",[$search,$search]);
+        foreach($rows as &$account){
+            $account['is_self']=(int)$account['id']===(int)$user['id'];
+        }
+        unset($account);
+        respond(['data'=>array_slice($rows,0,20),'page'=>$page,'has_more'=>count($rows)>20]);
     }
-    respond(['summary'=>bb_one(db(),"SELECT (SELECT COUNT(*) FROM users WHERE account_status='Active') AS active_users,(SELECT COUNT(*) FROM hospital_staff_applications WHERE status='Pending') AS hospital_pending,(SELECT COUNT(*) FROM institution_memberships WHERE status='Pending') AS university_pending,(SELECT COUNT(*) FROM blood_requests WHERE prescription_status='Pending' AND status IN ('Pending','Accepted')) AS prescriptions_pending"),'hospital_applications'=>bb_all(db(),"SELECT a.id,u.full_name,h.name AS hospital_name FROM hospital_staff_applications a JOIN users u ON u.id=a.user_id JOIN hospitals h ON h.id=a.hospital_id WHERE a.status='Pending' ORDER BY a.id DESC LIMIT 20")]);
+    $summary=bb_one(db(),"SELECT
+        (SELECT COUNT(*) FROM users WHERE account_status='Active') AS active_users,
+        (SELECT COUNT(*) FROM hospital_staff_applications WHERE status='Pending') AS hospital_pending,
+        (SELECT COUNT(*) FROM institution_memberships WHERE status='Pending') AS university_pending,
+        (SELECT COUNT(*) FROM blood_requests WHERE prescription_status='Pending' AND status IN ('Pending','Accepted')
+            AND seeker_id<>? AND (expires_at IS NULL OR expires_at>NOW())) AS prescriptions_pending",[$user['id']]);
+    $institutions=bb_all(db(),"SELECT i.id,i.name,i.status,COUNT(*) AS pending
+        FROM institution_memberships m JOIN institutions i ON i.id=m.institution_id
+        WHERE m.status='Pending' GROUP BY i.id,i.name,i.status ORDER BY pending DESC,i.name LIMIT 5");
+    respond(['summary'=>$summary,'pending_institutions'=>$institutions,
+        'hospital_applications'=>bb_all(db(),"SELECT a.id,u.full_name,h.name AS hospital_name FROM hospital_staff_applications a JOIN users u ON u.id=a.user_id JOIN hospitals h ON h.id=a.hospital_id WHERE a.status='Pending' ORDER BY a.id DESC LIMIT 20")]);
 }
 if(in_array($action,['community','community_action'],true)){
     if(!personal_account($user)&&$user['role']!=='admin')respond(['error'=>'Personal or administrator account required.'],403);
@@ -183,7 +204,8 @@ if(in_array($action,['prescriptions','prescription_review'],true)){
     if($action==='prescriptions'){
         $scope='b.seeker_id<>?';$args=[$user['id']];
         if($user['role']==='hospital'){$scope.=' AND b.review_hospital_id=?';$args[]=$user['hospital_id'];}
-        $rows=bb_all(db(),"SELECT b.id,b.blood_group,b.status,b.prescription_status,b.expires_at FROM blood_requests b WHERE $scope ORDER BY b.id DESC LIMIT 100",$args);
+        $rows=bb_all(db(),"SELECT b.id,b.blood_group,b.status,b.prescription_status,b.expires_at FROM blood_requests b WHERE $scope ORDER BY CASE WHEN b.prescription_status='Pending' AND b.status IN ('Pending','Accepted')
+            AND (b.expires_at IS NULL OR b.expires_at>NOW()) THEN 0 ELSE 1 END,b.id DESC LIMIT 100",$args);
         foreach($rows as &$r){$r['documents']=bb_all(db(),"SELECT id,created_at,status FROM private_documents WHERE request_id=? AND kind='Prescription' ORDER BY id DESC",[$r['id']]);}unset($r);
         respond(['data'=>$rows]);
     }

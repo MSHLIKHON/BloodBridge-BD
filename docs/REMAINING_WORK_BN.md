@@ -12,7 +12,7 @@
 ## ভেতরের বাকি review
 
 1. University-এর student status, নিজস্ব ID-card link, reviewer queue/filter/pagination এবং অনুমোদনের পরে club shortcut এই pass-এ যাচাই হয়েছে। Club/campaign-এর মূল page-এর final design review বাকি।
-2. Main Admin: hospital/university/account review, chat moderation ও report navigation-এর অপ্রয়োজনীয় পুনরাবৃত্তি সরানো।
+2. Main Admin-এর সারাংশ, অ্যাকাউন্ট খোঁজা, হাসপাতালের আবেদন ও প্রতিষ্ঠানভিত্তিক তালিকা যাচাই হয়েছে। রিপোর্ট ও চ্যাটের ভেতরের স্ক্রিনের পর্যালোচনা বাকি।
 3. বাকি personal/hospital pages: health records, history, notifications, reservation, screening ও request detail-এর copy, empty/loading/error state ও menu একরকম রাখা। সংশ্লিষ্ট কাজ আগে থেকেই আছে; পুরো design পুনরায় যাচাই বাকি।
 4. সব role-এর পরিবর্তিত screen নিয়ে একসঙ্গে registration → verification → approval → request/donation → history/report চালিয়ে final regression।
 
@@ -33,6 +33,6 @@
 
 Scope অপরিবর্তিত রেখে design ও integration review-এর জন্য প্রায় **৫–৮ কর্মদিবসের কাজ**, provider ও hosting প্রস্তুত থাকলে release acceptance-এর জন্য আরও **২–৪ কর্মদিবসের কাজ** ধরে পরিকল্পনা করা যায়। এটি effort estimate, নির্দিষ্ট delivery date নয়। Provider approval, বাস্তব device পাওয়া, নতুন feedback বা পাওয়া bug অনুযায়ী হিসাব বদলাবে। Hosting/provider অপেক্ষা করলেও প্রথম দুটি review ধাপ এগোনো যায়।
 
-পরের নির্দিষ্ট ধাপ: **Main Admin-এর account, hospital ও institution review navigation**।
+পরের ধাপ **রিপোর্ট ও চ্যাটের ভেতরের স্ক্রিন পর্যালোচনা**।
 
 সবার জন্য একটি Home, সহজ ভাষা ও কম ধাপ রাখার স্থায়ী নির্দেশনা: [Design requirements](DESIGN_REQUIREMENTS_BN.md)। এই pass-এ মূল Home ও University অংশের বাংলা উন্নত হয়েছে; পুরো project-এর সব ইংরেজি label এখনো অনুবাদ করা হয়নি।

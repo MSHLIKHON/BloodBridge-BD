@@ -269,3 +269,46 @@ body:is(.bb-depth,.auth-unified,.workspace-unified) {
  .bb-depth .university-review-desk {padding:20px 16px}
  .bb-depth .university-membership .row,.bb-depth .university-member .row {gap:12px;flex-wrap:wrap}
 }
+
+.bb-depth .admin-tasks {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:18px;
+    margin:20px 0;
+}
+.bb-depth .admin-task { margin:0; padding:20px; overflow-wrap:anywhere; }
+.bb-depth .admin-task-link,.bb-depth .admin-institution {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    width:100%;
+    padding:12px;
+    min-height:48px;
+    border:0;
+    border-radius:14px;
+    background:#f6f2fa;
+    color:#402e49;
+    font:600 16px/1.5 system-ui;
+    text-align:left;
+    cursor:pointer;
+}
+.bb-depth .admin-task-link strong { font-size:28px; color:#a11e49; }
+.bb-depth .admin-institution { background:white; font-size:14px; border-top:1px solid #e8dfea; }
+.bb-depth .admin-task button:hover { background:#fce9f0; }
+.bb-depth .admin-task button:focus-visible { outline:3px solid #963454; }
+.bb-depth .admin-tools { display:flex; flex-wrap:wrap; gap:12px; }
+.bb-depth #admin-account-search { display:grid; grid-template-columns:minmax(0,1fr) auto; margin:20px 0; }
+.bb-depth .admin-user,.bb-depth #hospital-review-list { overflow-wrap:anywhere; }
+.bb-depth .admin-user h3 { margin:0; }
+.bb-depth .admin-user { padding:18px 0; }
+@media(max-width:1000px) {
+    .bb-depth .admin-tasks { grid-template-columns:minmax(0,1fr); gap:12px; }
+    .bb-depth .admin-task { padding:12px; }
+    .bb-depth .admin-tools .btn { flex:1 1 160px; }
+}
+
+.bb-depth:has(.admin-tasks) .chat-entry { display:none; }
+.bb-depth .main:has(.admin-tasks) [data-admin-refresh] { flex:0 0 auto; width:auto; }
+.bb-depth .main:has(.admin-tasks) h1 { margin:0; }
+.bb-depth .main:has(.admin-tasks) h2 { margin:22px 0 0; }

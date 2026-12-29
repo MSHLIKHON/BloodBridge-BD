@@ -46,7 +46,7 @@
     }
     app.addEventListener('click',e=>{const filter=e.target.closest('[data-stock-filter]');if(filter&&screen==='stock'){stockFilter=filter.dataset.stockFilter;load();}else if(e.target.closest('[data-hospital-refresh]'))load();});
     app.addEventListener('change',e=>{if(e.target.name==='type'&&e.target.closest('.live-stock-update'))updateStockOperation(e.target.form);});
-    const before=render;render=function(){before();if(['hospital','stock','screening','reservations','review'].includes(screen))load();const side=app.querySelector('.side');if(side&&['hospital','admin'].includes(role)){const b=document.createElement('button');b.dataset.go='review';b.textContent='Prescription review';side.append(b);}};
+    const before=render;render=function(){before();if(['hospital','stock','screening','reservations','review'].includes(screen))load();const side=app.querySelector('.side');if(side&&role==='hospital'){const b=document.createElement('button');b.dataset.go='review';b.textContent='Prescription review';side.append(b);}};
     app.addEventListener('submit',async e=>{
         const form=e.target,view=screen;
         if(form.matches('.live-stock-update,.live-stock-thresholds')){e.preventDefault();e.stopImmediatePropagation();const button=form.querySelector('button');button.disabled=true;const values=Object.fromEntries(new FormData(form));try{await api(form.matches('.live-stock-update')?'stock_update':'stock_thresholds',form.matches('.live-stock-update')?values:{thresholds:values});await refreshIfCurrent(form,view);toast('Stock settings saved.');}catch(error){form.querySelector('.form-error').textContent=error.message;button.disabled=false;}return;}

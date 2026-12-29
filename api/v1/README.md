@@ -125,8 +125,9 @@ Central administration: `admin_overview`, `admin_accounts`, and
 `admin_account_update` require the central admin role. Account activation retains
 contact verification and hospital approval requirements. Account mutation checks
 run with `php -d session.save_path=/tmp tests/api_admin.php` (9 SQLite checks).
-The connected overview still requires the local MySQL service; these new routes
-have not yet been verified against the live database while that service is offline.
+The overview includes up to five institutions with pending applications, ordered by pending count.
+Account search accepts an optional page (1–1000) and returns up to 20 accounts with
+page, has_more and an is_self flag per account. Only current login locks are shown.
 
 Admin sign-in opens the central overview; university administrators retain their
 institution workspace. `tests/admin-ui.cjs` exports an async JSDOM test runner

@@ -10,7 +10,7 @@
     nav=function(){
         const r=currentUser?.role||role;
         if(screen==='public')return currentUser?[['হোম','public'],['আমার কাজ',r==='admin'?'admin':r==='hospital'?'hospital':currentUser.university_admin?'institutions':r==='donor'?'donor':'seeker'],['কমিউনিটি','chat'],['অ্যাকাউন্ট','account']]:[['হোম','public'],['কমিউনিটি','chat'],['প্রবেশ করুন','login']];
-        return r==='admin'?[['Overview','admin'],['Institutions','institutions'],['Hospitals','verification'],['Reports','reports'],['Account','account']]:r==='hospital'?[['Overview','hospital'],['Requests','details'],['Donations','screening'],['Stock','stock'],['Account','account']]:currentUser?.university_admin?[['Overview','institutions'],['Requests','details'],['Community','community'],['Alerts','alerts'],['Account','account']]:r==='donor'?[['Home',live&&currentUser?'donor':'public'],['Requests','details'],['Donations','history'],['Alerts','alerts'],['Account','account']]:[['Home',live&&currentUser?'seeker':'public'],['Requests','details'],['Create','create'],['Alerts','alerts'],['Account','account']];
+        return r==='admin'?[['সারাংশ','admin'],['অ্যাকাউন্ট','users'],['প্রতিষ্ঠান','institutions'],['হাসপাতাল','verification'],['আমার তথ্য','account']]:r==='hospital'?[['Overview','hospital'],['Requests','details'],['Donations','screening'],['Stock','stock'],['Account','account']]:currentUser?.university_admin?[['Overview','institutions'],['Requests','details'],['Community','community'],['Alerts','alerts'],['Account','account']]:r==='donor'?[['Home',live&&currentUser?'donor':'public'],['Requests','details'],['Donations','history'],['Alerts','alerts'],['Account','account']]:[['Home',live&&currentUser?'seeker':'public'],['Requests','details'],['Create','create'],['Alerts','alerts'],['Account','account']];
     };
     for(const [id,label]of [['account','22 · Account & university'],['institutions','23 · Institution management']]){const o=document.createElement('option');o.value=id;o.textContent=label;picker.append(o);}
     async function api(action,body,params={}){
@@ -47,9 +47,8 @@
         return `<article class="record university-membership"><div class="row between"><h3>${safe(m.name)}</h3><span class="pill">${!active?'কার্যক্রম বন্ধ':safe(stateLabel(m.status))}</span></div><p class="small muted">${safe(m.member_role)}${m.student_reference?' · ID: '+safe(m.student_reference):''}</p><p>${hint}</p>${m.review_note?`<p class="membership-review-note"><strong>যাচাইকারীর মন্তব্য:</strong> ${safe(m.review_note)}</p>`:''}<div class="row">${Number(m.has_student_card)?`<a class="btn" href="../../student_card.php?membership_id=${Number(m.id)}" target="_blank" rel="noopener">আমার ID card</a>`:''}${approved&&m.member_role==='Administrator'?'<button class="btn primary" data-go="institutions">সদস্যদের আবেদন দেখুন</button>':''}${approved?`<button class="btn" data-university-clubs="${Number(m.institution_id)}">Club ও campaign</button>`:''}</div></article>`;
     }
     function accountLinks(){
-        const personal=['donor','seeker'].includes(currentUser.role),manager=memberships.some(m=>m.member_role==='Administrator'&&m.status==='Approved'&&m.institution_status==='Active');
-        const links=personal?[['রক্তদানের ইতিহাস','history'],['রক্তদানের প্রস্তুতি','health'],['Club ও campaign','community'],['নোটিফিকেশন','alerts'],['কাছের রক্তদাতা','nearby'],['Location sharing','location']]:currentUser.role==='hospital'?[['Donor appointments','screening'],['Blood reservations','reservations'],['Blood stock','stock'],['Prescription review','review'],['Notifications','alerts']]:[['Main Admin dashboard','admin'],['Account management','users'],['Reports','reports']];
-        if(currentUser.role==='admin'||manager)links.push(['Institution management','institutions']);
+        const personal=['donor','seeker'].includes(currentUser.role);
+        const links=personal?[['রক্তদানের ইতিহাস','history'],['রক্তদানের প্রস্তুতি','health'],['Club ও campaign','community'],['নোটিফিকেশন','alerts'],['কাছের রক্তদাতা','nearby'],['Location sharing','location']]:currentUser.role==='hospital'?[['Donor appointments','screening'],['Blood reservations','reservations'],['Blood stock','stock'],['Prescription review','review'],['Notifications','alerts']]:[['রিপোর্ট','reports'],['কমিউনিটি ও সহায়তা','chat']];
         return links.map(([n,s])=>button(n,s)).join('');
     }
     async function account(){
@@ -73,7 +72,7 @@
     }
     const adminSection=(title,content)=>`<section class="card" data-disclosure="1"><details><summary>${title}</summary><div class="disclosure-content">${content}</div></details></section>`;
     async function institutionView(){
-        const own=++workspaceRevision,target=workspaceIntro('University review desk');
+        const own=++workspaceRevision,target=workspaceIntro('প্রতিষ্ঠানের সদস্য যাচাই');
         try{
             await identity();if(!workspaceCurrent('institutions',own,target))return;
             const [orgs,aff]=await Promise.all([api(currentUser.role==='admin'?'institution_registry':'institutions'),api('affiliations')]);if(!workspaceCurrent('institutions',own,target))return;
@@ -149,7 +148,7 @@
     }
     const before=render;
     render=function(){
-        document.documentElement.lang=['public','account','institutions'].includes(screen)?'bn':'en';
+        document.documentElement.lang=['public','account','institutions','admin','users','verification'].includes(screen)?'bn':'en';
         if(screen==='account'){account();decorate();return;}
         if(screen==='institutions'){institutionView();decorate();return;}
         before();decorate();if(live&&screen==='public')publicFilters();
@@ -170,6 +169,14 @@
     app.addEventListener('click',async e=>{
         if(e.target.id==='public-next'||e.target.id==='public-previous'){publicPage=Math.max(1,publicPage+(e.target.id==='public-next'?1:-1));await publicDirectory(false);return;}
         if(e.target.id==='home-donate'){go(currentUser&&['donor','seeker'].includes(currentUser.role)?'health':'login');return;}
+        const queue=e.target.closest('[data-admin-institution]');
+        if(queue&&currentUser?.role==='admin'){
+            selectedInstitution=Number(queue.dataset.adminInstitution);
+            memberStatus='Pending';
+            memberPage=1;
+            go('institutions');
+            return;
+        }
         const retry=e.target.closest('[data-workspace-retry]');if(retry){if(retry.dataset.workspaceRetry==='account')await account();else await institutionView();return;}
         const status=e.target.closest('[data-member-status]');if(status&&screen==='institutions'){memberStatus=status.dataset.memberStatus;memberPage=1;await memberList();return;}
         const page=e.target.closest('[data-member-page]');if(page&&screen==='institutions'&&!page.disabled){memberPage=Math.max(1,memberPage+Number(page.dataset.memberPage));await memberList();return;}
