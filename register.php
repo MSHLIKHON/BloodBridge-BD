@@ -117,7 +117,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="progress-card"><strong>Protected by validation</strong><span>Unique email and phone • Strong password • Demo OTP verification</span></div>
     </section>
     <section class="auth-card register-card">
-        <div class="auth-brand"><span class="brand-mark"><span>+</span></span><strong>Create Account</strong></div>
+        <div class="auth-brand"><img class="bb-symbol" src="assets/icons/app-192.png" width="32" height="32" alt=""><strong>Create Account</strong></div>
         <nav class="registration-portals" aria-label="Registration type"><a href="register.php?portal=general" <?= $portal==='general'?'aria-current="page"':'' ?>>General</a><a href="register.php?portal=university" <?= $portal==='university'?'aria-current="page"':'' ?>>University</a><a href="hospital_apply.php">Hospital</a></nav>
         <h2><?= $portal==='university'?'University student registration':'General registration' ?></h2>
         <p class="muted"><?= $portal==='university'?'Verify your contact, then your university administrator reviews your student ID.':'Create a personal account to find blood or volunteer as a donor.' ?></p>

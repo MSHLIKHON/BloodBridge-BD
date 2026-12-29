@@ -104,7 +104,7 @@ $shownCode = is_array($demoOtp) && (int) ($demoOtp['user_id'] ?? 0) === (int) $a
 <body class="auth-body auth-unified">
 <?php render_auth_header(); ?>
 <main class="auth-card setup-card verification-card">
-    <div class="auth-brand"><span class="brand-mark"><span>+</span></span><strong>Account Verification</strong></div>
+    <div class="auth-brand"><img class="bb-symbol" src="assets/icons/app-192.png" width="32" height="32" alt=""><strong>Account Verification</strong></div>
     <h1>Verify email and phone</h1>
     <p class="muted">A six-digit code is used for this academic demonstration.</p>
     <?php if ($shownCode): ?><div class="otp-box"><span>Demo OTP</span><strong><?= e($shownCode) ?></strong><small>Valid for <?= DEMO_OTP_TTL_MINUTES ?> minutes</small></div><?php endif; ?>

@@ -27,8 +27,8 @@ $liveVersion = $user && !empty($enableLiveUpdates) ? live_data_version((int) $us
 <?php require __DIR__.'/qa_notice.php'; ?>
 <header class="topbar">
     <a class="brand" href="<?= $user ? 'dashboard.php' : 'login.php' ?>">
-        <span class="brand-mark<?= $user && $user['role'] === 'hospital' ? ' hospital-mark' : '' ?>"><span>+</span></span>
-        <span>BloodBridge BD</span>
+        <img class="bb-symbol" src="assets/icons/app-192.png" alt="" width="40" height="40">
+        <span>Blood<span class="bb-accent">Bridge</span> BD</span>
     </a>
     <?php if ($user): ?>
         <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" data-nav-toggle>Menu</button>

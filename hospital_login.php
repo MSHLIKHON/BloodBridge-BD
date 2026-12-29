@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="verification-steps"><span>1. Hospital code</span><span>2. Contact OTP</span><span>3. Admin approval</span></div>
     </section>
     <section class="auth-card">
-        <div class="auth-brand"><span class="brand-mark hospital-mark"><span>+</span></span><strong>Hospital Staff Portal</strong></div>
+        <div class="auth-brand"><img class="bb-symbol" src="assets/icons/app-192.png" width="32" height="32" alt=""><strong>Hospital Staff Portal</strong></div>
         <h2>Authorized staff login</h2>
         <p class="muted">Your application must be approved before access is granted.</p>
         <?php if ($flashMessage): ?><div class="alert alert-<?= e($flashMessage['type']) ?>"><?= e($flashMessage['message']) ?></div><?php endif; ?>

@@ -1,9 +1,6 @@
 <!-- File purpose: Footer provides shared application logic and presentation helpers. -->
     </main>
-    <footer class="footer">
-        <span class="footer-brand"><span class="footer-dot"></span>BloodBridge BD</span>
-        <span><?= !empty($workspaceDesign)?'Find blood. Give blood. Stay connected.':'Verified Donation &amp; Blood-Bank Management' ?></span>
-    </footer>
+    <?php require __DIR__.'/brand_footer.php'; ?>
     <script src="assets/js/app.js?v=70"></script>
     <script src="assets/js/address.js?v=110"></script>
     <?php if(!empty($workspaceDesign)): ?><script src="assets/js/workspace-ui.js?v=1"></script><?php endif; ?>

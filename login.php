@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="progress-card"><strong>Near real-time information</strong><span>Requests • Donor responses • Reservations • Notifications</span></div>
     </section>
     <section class="auth-card">
-        <div class="auth-brand"><span class="brand-mark"><span>+</span></span><strong>BloodBridge BD</strong></div>
+        <div class="auth-brand"><img class="bb-symbol" src="assets/icons/app-192.png" width="32" height="32" alt=""><strong>BloodBridge BD</strong></div>
         <h2>User login</h2>
         <p class="muted">For Donor, Blood Seeker and Administrator accounts.</p>
         <?php if ($flashMessage): ?><div class="alert alert-<?= e($flashMessage['type']) ?>"><?= e($flashMessage['message']) ?></div><?php endif; ?>

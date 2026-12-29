@@ -105,7 +105,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="verification-steps"><span>Hospital code checked</span><span>Demo OTP verified</span><span>Admin reviews application</span></div>
     </section>
     <section class="auth-card register-card">
-        <div class="auth-brand"><span class="brand-mark hospital-mark"><span>+</span></span><strong>Hospital Staff Application</strong></div>
+        <div class="auth-brand"><img class="bb-symbol" src="assets/icons/app-192.png" width="32" height="32" alt=""><strong>Hospital Staff Application</strong></div>
         <h2>Employment information</h2>
         <nav class="registration-portals" aria-label="Registration type"><a href="register.php?portal=general">General</a><a href="register.php?portal=university">University</a><a href="hospital_apply.php" aria-current="page">Hospital</a></nav>
         <p class="muted">Hospital identity, employee ID, designation and hospital code are required. Main admin approves staff access after contact verification.</p>
