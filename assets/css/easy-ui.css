@@ -15,3 +15,37 @@ body.messenger-mode{background:#f3f6fa}.messenger-mode .studio,.messenger-mode>.
 .chat-connection{margin:0;padding:10px 18px;color:#8a681c;background:#fff8df;border-top:1px solid #f0e5bd;font-size:12px;flex-shrink:0}.chat-connection[hidden]{display:none}
 .chat-history{display:flex;align-items:center;justify-content:center;gap:12px;flex-shrink:0;min-height:34px;padding:6px 14px;border-bottom:1px solid #f2f4f7;background:white;font-size:10px;color:#93a0b0}.chat-history button{border:0;background:#f1f6fb;color:#416b91;padding:7px 10px;border-radius:14px;font-size:11px;cursor:pointer}.chat-history button[hidden]{display:none}.messenger-support .chat-history button{background:#edf7f1;color:#32765a}
 @media(max-width:760px){.public-nav .auth-actions{display:flex;align-items:center;gap:5px;margin-left:auto}.public-nav .auth-actions .auth-account,.public-nav .auth-actions .auth-out{display:inline-flex!important;align-items:center;justify-content:center;min-width:40px;min-height:40px;padding:8px;border-radius:12px}.public-nav .auth-actions .auth-account{font-size:0!important;gap:0}.public-nav .auth-actions .auth-account svg{width:20px;height:20px}.public-nav .auth-actions .auth-out{background:#fff1f4;color:#b51c42}}
+
+/* Report labels stay beside their values on narrow screens. */
+#live-report-form fieldset { border:0; padding:0; min-width:0; margin:0 0 16px; }
+#live-report-results { margin-top:20px; min-width:0; }
+#live-report-results td { overflow-wrap:anywhere; }
+.bb-depth:has(#live-report-form) .chat-entry { display:none; }
+.chat-destinations:has(#chat-requests) { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.chat-destinations #chat-requests[aria-pressed=true] { background:#efeafb; color:#5e438d; }
+.messenger-title h1 { overflow-wrap:anywhere; }
+.messenger .chat-identity { font-size:14px; text-align:center; }
+.messenger #support-inbox,.messenger #request-inbox { padding:8px 16px; margin:0; flex-shrink:0; }
+.messenger #chat-review-reports { min-height:40px; margin:0 16px; }
+.messenger .chat-destinations button { min-height:52px; }
+.messenger .chat-destinations small { font-size:12px; }
+.messenger .chat-history { font-size:12px; }
+.messenger .messenger-messages { min-height:0; }
+@media(max-width:760px) {
+    #live-report-results .report-scroll { border:none; }
+    #live-report-results table,#live-report-results tbody,#live-report-results tr { display:block; min-width:0; }
+    #live-report-results thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+    #live-report-results tr { border:1px solid #e6dfea; border-radius:16px; margin-bottom:16px; padding:8px 12px; }
+    #live-report-results td { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:10px 0; }
+    #live-report-results td::before { content:attr(data-label); font-weight:600; color:#62556c; }
+    #live-report-results td:last-child { border:0; }
+    .messenger .chat-destinations button { flex-direction:column; text-align:center; gap:4px; }
+    .messenger .chat-destinations button span { font-size:14px; }
+    .messenger .chat-identity { padding:8px 12px; }
+    .messenger-mode .qa-preview-notice { display:none; }
+    .messenger-mode .app { padding-bottom:0; }
+}
+
+.messenger:has(#support-inbox:not([hidden]),#request-inbox:not([hidden])) :is(.messenger-compose,.chat-history,.chat-identity,#chat-review-reports,.messenger-messages) { display:none; }
+.messenger :is(#support-inbox,#request-inbox) { padding:22px 18px; }
+.messenger :is(#support-inbox,#request-inbox) .btn { margin-top:16px; }
