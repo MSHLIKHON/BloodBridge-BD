@@ -197,7 +197,10 @@ if($action==='health_upload'){
 if(in_array($action,['health','health_update'],true)){
     if(!personal_account($user))respond(['error'=>'Personal-account access required.'],403);
     if($action==='health_update'){try{api_health_change(db(),$user,$input);respond(['success'=>true]);}catch(DomainException $e){respond(['error'=>$e->getMessage()],422);}}
-    respond(['profile'=>bb_one(db(),'SELECT blood_group,donor_enabled,reminders_enabled,screening_status,last_donation_date FROM users WHERE id=?',[$user['id']]),'documents'=>bb_all(db(),"SELECT id,test_name,test_value,test_unit,test_date,lab_name,status FROM private_documents WHERE owner_id=? AND kind='Health' ORDER BY id DESC LIMIT 100",[$user['id']]),'hospitals'=>bb_all(db(),"SELECT id,name FROM hospitals WHERE status='Verified' ORDER BY name"),'shares'=>bb_all(db(),'SELECT h.id,h.name FROM health_access a JOIN hospitals h ON h.id=a.hospital_id WHERE a.donor_id=?',[$user['id']])]);
+    $profile=bb_one(db(),'SELECT blood_group,donor_enabled,reminders_enabled,screening_status,last_donation_date,is_available FROM users WHERE id=?',[$user['id']]);
+    $profile['donor_status']=donor_effective_status($profile);
+    $profile['next_date']=$profile['donor_status']==='Temporarily Unavailable'?next_eligible_date($profile['last_donation_date']):null;
+    respond(['profile'=>$profile,'documents'=>bb_all(db(),"SELECT id,test_name,test_value,test_unit,test_date,lab_name,status FROM private_documents WHERE owner_id=? AND kind='Health' ORDER BY id DESC LIMIT 100",[$user['id']]),'hospitals'=>bb_all(db(),"SELECT id,name FROM hospitals WHERE status='Verified' ORDER BY name"),'shares'=>bb_all(db(),'SELECT h.id,h.name FROM health_access a JOIN hospitals h ON h.id=a.hospital_id WHERE a.donor_id=?',[$user['id']])]);
 }
 if(in_array($action,['prescriptions','prescription_review'],true)){
     if(!in_array($user['role'],['hospital','admin'],true))respond(['error'=>'Reviewer access required.'],403);
@@ -234,7 +237,12 @@ if(in_array($action,['login','me'],true)) {
     $profile=bb_one(db(),'SELECT * FROM users WHERE id=?',[$user['id']]);
     respond(['user'=>['id'=>(int)$user['id'],'name'=>$user['full_name'],'role'=>$user['role'],'blood_group'=>$user['blood_group'],'location'=>$user['location'],'university_admin'=>(bool)bb_one(db(),"SELECT m.id FROM institution_memberships m JOIN institutions i ON i.id=m.institution_id WHERE m.user_id=? AND m.member_role='Administrator' AND m.status='Approved' AND i.status='Active'",[$user['id']]),'donor_status'=>personal_account($user)?donor_effective_status($profile):null], 'csrf_token'=>csrf_token()]);
 }
-if($action==='notifications') respond(['data'=>bb_all(db(),'SELECT id,title,message,type,created_at,read_at FROM notifications WHERE user_id=? ORDER BY id DESC LIMIT 100',[$user['id']])]);
+if($action==='notifications'){
+    $unread=($_GET['unread']??'0')==='1';
+    $condition=$unread?' AND read_at IS NULL':'';
+    $rows=bb_all(db(),"SELECT id,title,message,type,link,created_at,read_at FROM notifications WHERE user_id=?$condition ORDER BY id DESC LIMIT 100",[$user['id']]);
+    respond(['data'=>$rows,'unread_count'=>unread_notification_count((int)$user['id'])]);
+}
 if($action==='read_notifications') {
     $id=$input['id']??null;
     if($id!==null && (!filter_var($id,FILTER_VALIDATE_INT) || (int)$id<1)) respond(['error'=>'Invalid notification ID.'],422);

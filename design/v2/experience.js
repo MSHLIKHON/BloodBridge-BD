@@ -10,7 +10,11 @@
     nav=function(){
         const r=currentUser?.role||role;
         if(screen==='public')return currentUser?[['হোম','public'],['আমার কাজ',r==='admin'?'admin':r==='hospital'?'hospital':currentUser.university_admin?'institutions':r==='donor'?'donor':'seeker'],['কমিউনিটি','chat'],['অ্যাকাউন্ট','account']]:[['হোম','public'],['কমিউনিটি','chat'],['প্রবেশ করুন','login']];
-        return r==='admin'?[['সারাংশ','admin'],['অ্যাকাউন্ট','users'],['প্রতিষ্ঠান','institutions'],['হাসপাতাল','verification'],['আমার তথ্য','account']]:r==='hospital'?[['Overview','hospital'],['Requests','details'],['Donations','screening'],['Stock','stock'],['Account','account']]:currentUser?.university_admin?[['Overview','institutions'],['Requests','details'],['Community','community'],['Alerts','alerts'],['Account','account']]:r==='donor'?[['Home',live&&currentUser?'donor':'public'],['Requests','details'],['Donations','history'],['Alerts','alerts'],['Account','account']]:[['Home',live&&currentUser?'seeker':'public'],['Requests','details'],['Create','create'],['Alerts','alerts'],['Account','account']];
+        if(live&&['health','history','alerts'].includes(screen)&&['donor','seeker'].includes(r)){
+            const home=currentUser?.university_admin?'institutions':r;
+            return [['হোম',home],['অনুরোধ','details'],[r==='donor'?'ইতিহাস':'রক্ত চাই',r==='donor'?'history':'create'],['নোটিফিকেশন','alerts'],['অ্যাকাউন্ট','account']];
+        }
+        return r==='admin'?[['সারাংশ','admin'],['অ্যাকাউন্ট','users'],['প্রতিষ্ঠান','institutions'],['হাসপাতাল','verification'],['আমার তথ্য','account']]:r==='hospital'?[['Overview','hospital'],['Requests','details'],['Donations','screening'],['Stock','stock'],['Account','account']]:currentUser?.university_admin?[['Overview','institutions'],['Requests','details'],['Community','community'],['নোটিফিকেশন','alerts'],['Account','account']]:r==='donor'?[['Home',live&&currentUser?'donor':'public'],['Requests','details'],['ইতিহাস','history'],['নোটিফিকেশন','alerts'],['Account','account']]:[['Home',live&&currentUser?'seeker':'public'],['Requests','details'],['Create','create'],['নোটিফিকেশন','alerts'],['Account','account']];
     };
     for(const [id,label]of [['account','22 · Account & university'],['institutions','23 · Institution management']]){const o=document.createElement('option');o.value=id;o.textContent=label;picker.append(o);}
     async function api(action,body,params={}){
@@ -48,7 +52,7 @@
     }
     function accountLinks(){
         const personal=['donor','seeker'].includes(currentUser.role);
-        const links=personal?[['রক্তদানের ইতিহাস','history'],['রক্তদানের প্রস্তুতি','health'],['Club ও campaign','community'],['নোটিফিকেশন','alerts'],['কাছের রক্তদাতা','nearby'],['Location sharing','location']]:currentUser.role==='hospital'?[['Donor appointments','screening'],['Blood reservations','reservations'],['Blood stock','stock'],['Prescription review','review'],['Notifications','alerts']]:[['রিপোর্ট','reports'],['কমিউনিটি ও সহায়তা','chat']];
+        const links=personal?[['রক্তদানের ইতিহাস','history'],['রক্তদানের প্রস্তুতি','health'],['Club ও campaign','community'],['নোটিফিকেশন','alerts'],['কাছের রক্তদাতা','nearby'],['Location sharing','location']]:currentUser.role==='hospital'?[['Donor appointments','screening'],['Blood reservations','reservations'],['Blood stock','stock'],['Prescription review','review'],['নোটিফিকেশন','alerts']]:[['নোটিফিকেশন','alerts'],['রিপোর্ট','reports'],['কমিউনিটি ও সহায়তা','chat']];
         return links.map(([n,s])=>button(n,s)).join('');
     }
     async function account(){

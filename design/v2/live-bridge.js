@@ -154,7 +154,7 @@ if (new URLSearchParams(location.search).get('live') === '1') {
             const target = app.querySelector('.main');
             target.textContent = 'Loading request…';
             try { const result = await api('request',null,{id}); if(screen==='details' && current===generation) target.innerHTML=requestMarkup(result.request); }
-            catch(error){target.textContent=error.message;}
+            catch(error){if(screen==='details'&&current===generation)target.innerHTML='<p role="alert">অনুরোধটি এখন দেখা যাচ্ছে না।</p><button class="btn" id="live-request-back">অনুরোধের তালিকা</button>';}
         }
         app.addEventListener('click', async e => {
             const scope=e.target.closest('[data-open-scope],[data-request-scope]');
@@ -174,21 +174,112 @@ if (new URLSearchParams(location.search).get('live') === '1') {
             }catch(error){banner.textContent=error.message;operation.disabled=false;}
         });
         const previewRender = render;
+        let unreadOnly=false;
+        window.addEventListener('bloodbridge:identity',()=>{unreadOnly=false;});
+        function activityLink(link){
+            const request=/^request_edit\.php\?id=(\d+)$/.exec(link);
+            if(request)return `<button class="btn" data-history-request="${Number(request[1])}">অনুরোধ #${Number(request[1])} দেখুন</button>`;
+            const destinations={
+                'reservations.php':['reservations','রিজার্ভেশন দেখুন'],
+                'donation_history.php':['history','রক্তদানের ইতিহাস'],
+                'health_records.php':['health','স্বাস্থ্যতথ্য দেখুন'],
+                'requests.php':['details','অনুরোধ দেখুন'],
+                'admin_hospitals.php':['verification','হাসপাতাল যাচাই'],
+                'design/v2/index.html?live=1':user?.university_admin?['institutions','প্রতিষ্ঠান দেখুন']:['account','অ্যাকাউন্ট দেখুন']
+            };
+            if(Object.hasOwn(destinations,link)){
+                const [route,label]=destinations[link];
+                return `<button class="btn" data-go="${route}">${label}</button>`;
+            }
+            if(link==='direct_donations.php')return '<a class="btn" href="../../direct_donations.php">হাসপাতালে রক্তদান</a>';
+            if(link==='donor_profile.php')return '<a class="btn" href="../../donor_profile.php">রক্তদাতার প্রোফাইল</a>';
+            return '';
+        }
+        function notificationText(n){
+            const titles={
+                'Institution membership updated':'বিশ্ববিদ্যালয়ের সদস্যপদ',
+                'Donor response':'রক্তদাতার উত্তর',
+                'You were selected':'আপনাকে রক্তদাতা হিসেবে বেছে নেওয়া হয়েছে',
+                'Donation completed':'রক্তদান সম্পন্ন',
+                'Blood received':'রক্ত পাওয়া গেছে',
+                'New matching blood request':'আপনার গ্রুপে নতুন অনুরোধ',
+                'Reservation approved':'রিজার্ভেশন অনুমোদিত',
+                'Health report reviewed':'হাসপাতাল রিপোর্ট দেখেছে',
+                'Donor screening updated':'রক্তদাতার যাচাইয়ের ফল',
+                'Request cancelled':'অনুরোধ বাতিল হয়েছে'
+            };
+            const messages={
+                'Your institution membership is now Approved.':'আপনার সদস্যপদ অনুমোদিত হয়েছে।',
+                'Your institution membership is now Rejected.':'আপনার সদস্যপদের আবেদন বাতিল হয়েছে।',
+                'A report was reviewed by the hospital you authorized.':'আপনার অনুমতি পাওয়া হাসপাতাল রিপোর্টটি পর্যালোচনা করেছে।'
+            };
+            const message=messages[n.message]||String(n.message)
+                .replace(/^Confirm whether you can donate for request #(\d+)\.$/,'অনুরোধ #$1-এ রক্ত দিতে পারবেন কি না জানান।')
+                .replace(/^Both sides confirmed request #(\d+)\.$/,'অনুরোধ #$1-এর রক্তদান দুই পক্ষই নিশ্চিত করেছেন।')
+                .replace(/^Request #(\d+) is completed\.$/,'অনুরোধ #$1 সম্পন্ন হয়েছে।')
+                .replace(/^Collection code: (.+)$/,'রক্ত সংগ্রহের কোড $1');
+            return {title:titles[n.title]||n.title,message};
+        }
+        function notificationList(result){
+            const count=Number(result.unread_count)||0;
+            const rows=result.data.map(n=>({...n,...notificationText(n)})).map(n=>`<article class="record">
+                <div class="row between"><h3>${escape(n.title)}</h3><span class="pill">${n.read_at?'পড়া হয়েছে':'নতুন'}</span></div>
+                <p>${escape(n.message)}</p><p class="small muted">${escape(n.created_at)}</p>
+                <div class="row">${activityLink(n.link)}
+                ${n.read_at?'':`<button class="btn" data-live-read="${Number(n.id)}">পড়েছি</button>`}</div>
+            </article>`).join('');
+            return `<h1>নোটিফিকেশন</h1>
+                <div class="row">
+                    <button class="btn ${unreadOnly?'':'primary'}" data-alert-filter="all" aria-pressed="${!unreadOnly}">সব</button>
+                    <button class="btn ${unreadOnly?'primary':''}" data-alert-filter="new" aria-pressed="${unreadOnly}">নতুন · ${count}</button>
+                    ${count?'<button class="btn" id="live-read-all">সব পড়েছি</button>':''}
+                </div>
+                <section class="card">${rows|| (unreadOnly?'সব বার্তা পড়েছেন।':'এখনো কোনো বার্তা নেই।')}</section>`;
+        }
+        function historyList(rows){
+            const entries=rows.map(d=>`<article class="record">
+                <div class="row"><div class="blood">${escape(d.blood_group)}</div>
+                <div><h3>${escape(d.donation_date)} · ${Number(d.units)} ইউনিট</h3>
+                <p class="muted">${escape(d.hospital_name||'রক্তের অনুরোধ থেকে')}</p></div></div>
+                ${d.request_id?activityLink('request_edit.php?id='+Number(d.request_id)):''}
+            </article>`).join('');
+            return `<h1>রক্তদানের ইতিহাস</h1>
+                <p>সর্বশেষ ১০০টি নিশ্চিত রক্তদান</p>
+                <section class="card">${entries||'<p>এখনো কোনো রক্তদান নিশ্চিত হয়নি।</p>'}</section>
+                ${['donor','seeker'].includes(user?.role)?'<button class="btn" data-go="health">রক্তদানের প্রস্তুতি</button>':''}`;
+        }
         async function loadActivity(kind){
-            const target=app.querySelector('.main');if(!target)return;
-            target.textContent='Loading your records…';const current=++generation;
+            const target=app.querySelector('.main');
+            if(!target)return;
+            document.documentElement.lang='bn';
+            banner.textContent=kind==='alerts'?'আপনার বার্তা':'রক্তদানের তথ্য';
+            target.textContent='তথ্য আসছে…';
+            const current=++generation;
             try{
-                const result=await api(kind==='alerts'?'notifications':'history');if(screen!==kind||current!==generation)return;
-                if(kind==='alerts')target.innerHTML='<div class="row between"><h1>Your notifications</h1><button class="btn" id="live-read-all">Mark all read</button></div><section class="card">'+(result.data.length?result.data.map(n=>`<article class="record"><div class="row between"><h3>${escape(n.title)}</h3><span class="pill">${n.read_at?'Read':'New'}</span></div><p>${escape(n.message)}</p><p class="muted small">${escape(n.created_at)}</p>${n.read_at?'':`<button class="btn" data-live-read="${Number(n.id)}">Mark read</button>`}</article>`).join(''):'<p>No notifications yet.</p>')+'</section>';
-                else target.innerHTML='<div class="eyebrow">Verified donation records</div><h1>Donation history</h1><section class="card">'+(result.data.length?result.data.map(d=>`<article class="record"><div class="row"><div class="blood">${escape(d.blood_group)}</div><div><h3>${escape(d.donation_date)} · ${Number(d.units)} unit(s)</h3><p class="muted">${escape(d.hospital_name||'Request-based donation')}</p></div></div>${d.request_id?`<button class="btn" data-history-request="${Number(d.request_id)}">View request #${Number(d.request_id)}</button>`:''}</article>`).join(''):'<p>No completed donations found.</p>')+'</section>';
-            }catch(error){if(current===generation)target.textContent=error.message;}
+                const result=kind==='alerts'?await api('notifications',null,{unread:unreadOnly?'1':'0'}):await api('history');
+                if(screen!==kind||current!==generation||!target.isConnected)return;
+                target.innerHTML=kind==='alerts'?notificationList(result):historyList(result.data);
+            }catch(error){
+                if(screen!==kind||current!==generation||!target.isConnected)return;
+                target.innerHTML=error.status===401?'<button class="btn primary" data-go="login">প্রবেশ করুন</button>':'<p role="alert">তথ্য পাওয়া যায়নি।</p><button class="btn" data-activity-retry>আবার চেষ্টা করুন</button>';
+            }
         }
         app.addEventListener('click',async e=>{
-            const read=e.target.closest('[data-live-read]'),history=e.target.closest('[data-history-request]');
+            const filter=e.target.closest('[data-alert-filter]');
+            if(filter){unreadOnly=filter.dataset.alertFilter==='new';return loadActivity('alerts');}
+            if(e.target.closest('[data-activity-retry]'))return loadActivity(screen);
+            const history=e.target.closest('[data-history-request]');
             if(history){go('details');await openRequest(Number(history.dataset.historyRequest));return;}
-            if(!read && e.target.id!=='live-read-all')return;
-            e.target.disabled=true;
-            try{await api('read_notifications',read?{id:Number(read.dataset.liveRead)}:{});await loadActivity('alerts');}catch(error){banner.textContent=error.message;e.target.disabled=false;}
+            const read=e.target.closest('[data-live-read],#live-read-all');
+            if(!read||read.disabled)return;
+            read.disabled=true;
+            try{
+                await api('read_notifications',read.id?{}:{id:Number(read.dataset.liveRead)});
+                if(screen==='alerts'&&read.isConnected)await loadActivity('alerts');
+            }catch(error){
+                if(read.isConnected)banner.textContent='বার্তা আপডেট হয়নি। আবার চেষ্টা করুন।';
+                read.disabled=false;
+            }
         });
         render = function () { if(screen==='search'){app.innerHTML=shell('<p>Opening live donor and blood-bank search…</p>');location.href='../../search.php';return;} if(['seeker','donor'].includes(screen)){app.innerHTML=shell('<h1>Your workspace</h1><p>Loading your account…</p>');modeNotice();loadPersonalHome();return;} previewRender(); modeNotice(); if (screen === 'public') loadDirectory(); if (screen === 'details') loadRequests(); if(screen==='create')loadCreate();if(['alerts','history'].includes(screen))loadActivity(screen); };
         app.addEventListener('submit', async e => {
