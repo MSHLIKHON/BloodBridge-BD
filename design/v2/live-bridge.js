@@ -50,15 +50,15 @@ if (new URLSearchParams(location.search).get('live') === '1') {
                 <section class="card"><form id="live-create-form">
                   <fieldset class="request-form-section"><legend>1 · Blood needed</legend><div class="fields">
                     <label>Blood group<select name="blood_group">${validGroups().map(g=>`<option ${g===group?'selected':''}>${g}</option>`).join('')}</select></label>
-                    <label>Blood source<select name="source_type" id="live-source"><option>Donor</option>${user.role==='hospital'?'':'<option>Blood Bank</option>'}</select></label>
+                    <label>Blood source<select name="source_type" id="live-source"><option value="Donor">Donor</option>${user.role==='hospital'?'':'<option value="Blood Bank">Blood Bank</option>'}</select></label>
                     <label>Units<input name="units" id="live-units" type="number" min="1" max="1" value="1" required></label>
-                    <label>Urgency<select name="urgency"><option>Urgent</option><option>Normal</option><option>Emergency</option></select></label>
+                    <label>Urgency<select name="urgency"><option value="Urgent">Urgent</option><option value="Normal">Normal</option><option value="Emergency">Emergency</option></select></label>
                   </div><label id="live-bank-label" hidden>Verified blood bank<select name="hospital_id" id="live-bank" disabled><option value="">Choose a hospital</option>${createOptions.hospitals.map(h=>`<option value="${Number(h.id)}">${escape(h.name)}</option>`).join('')}</select></label></fieldset>
                   <fieldset class="request-form-section"><legend>2 · Where is blood needed?</legend><div class="fields">
                     <label>Division<select name="division" id="live-division" required><option value="">Select division</option>${options(Object.keys(createOptions.locations))}</select></label>
                     <label>District<select name="district" id="live-district" required disabled><option value="">Select division first</option></select></label>
                     <label>Area<select name="upazila" id="live-area" required disabled><option value="">Select district first</option></select></label>
-                    <label>Request for<select name="patient_relation">${user.role==='hospital'?'<option value="Other">Patient</option>':'<option>Self</option><option>Family</option><option>Other</option>'}</select></label>
+                    <label>Request for<select name="patient_relation">${user.role==='hospital'?'<option value="Other">Patient</option>':'<option value="Self">Self</option><option value="Family">Family</option><option value="Other">Other</option>'}</select></label>
                   </div></fieldset>
                   <fieldset class="request-form-section"><legend>3 · Prescription</legend>
                     <label>Upload JPG, PNG or PDF · maximum 2 MB<input name="prescription" type="file" accept="image/jpeg,image/png,application/pdf" required></label>
@@ -106,14 +106,14 @@ if (new URLSearchParams(location.search).get('live') === '1') {
         }
         function requestCard(r){
             const relation=!['donor','seeker'].includes(user?.role)?'Request':Number(r.is_mine)?'Your request':Number(r.is_selected)?'Your donation':r.my_response?'Your offer':'Matching request';
-            return `<article class="card personal-request-card"><div class="row between"><span class="small muted">${relation} · #${Number(r.id)}</span><span class="pill">${escape(r.status)}</span></div><div class="request-need"><strong>${escape(r.blood_group)}</strong><div>${Number(r.units)} unit(s)<p class="small muted">${escape(r.source_type)} · ${escape(r.urgency||'')}</p></div></div><p class="small muted">${escape(r.location)}</p><div class="row between"><span class="small">${Number(r.is_mine)?'Prescription: '+escape(r.prescription_status):r.my_response?escape(r.my_response):'Reviewed request'}</span><button class="btn" data-live-request="${Number(r.id)}">View request</button></div></article>`;
+            return `<article class="card personal-request-card"><div class="row between"><span class="small muted"><span>${relation}</span> · #${Number(r.id)}</span><span class="pill">${escape(r.status)}</span></div><div class="request-need"><strong>${escape(r.blood_group)}</strong><div>${Number(r.units)} unit(s)<p class="small muted" data-ui-label><span>${escape(r.source_type)}</span> · <span>${escape(r.urgency||'')}</span></p></div></div><p class="small muted">${escape(r.location)}</p><div class="row between"><span class="small">${Number(r.is_mine)?'Prescription: '+escape(r.prescription_status):r.my_response?escape(r.my_response):'Reviewed request'}</span><button class="btn" data-live-request="${Number(r.id)}">View request</button></div></article>`;
         }
         async function loadPersonalHome(){
             const current=++generation,target=app.querySelector('.main');
             try{
                 const {overview:d}=await api('personal_overview');
                 if(!['seeker','donor'].includes(screen)||current!==generation)return;
-                target.innerHTML=`<section class="personal-welcome"><div class="eyebrow">Your BloodBridge</div><h1>Hello, ${escape(user?.name||'there')}.</h1><p class="muted">Find the blood you need. Help when you can.</p></section><div class="personal-paths"><section class="card personal-path need-path"><span class="path-symbol" aria-hidden="true">+</span><div><span class="eyebrow">I need blood</span><h2>Find help, faster.</h2><p class="muted">Search donors and hospital stock by blood group and area.</p></div><a class="btn primary" href="../../search.php">Find blood / রক্ত খুঁজুন</a></section><section class="card personal-path give-path"><span class="path-symbol" aria-hidden="true">♡</span><div><span class="eyebrow">I want to donate</span><h2>Be someone's match.</h2><p class="muted">${escape(d.donation_hint)}</p></div>${d.can_offer?'<button class="btn primary" data-open-scope="matching">View matching requests</button>':d.active_donations?'<button class="btn" data-open-scope="donating">View my donation</button>':'<button class="btn" data-go="health">Check donation readiness</button>'}</section></div><div class="personal-summary" aria-label="Your live summary"><div><strong>${Number(d.active_requests)}</strong><span>Active blood requests</span></div><div><strong>${Number(d.active_donations)}</strong><span>Current donations</span></div><div><strong class="readiness-label">${escape(d.donor_status)}</strong><span>Donation readiness</span></div></div><section class="personal-recent"><div class="row between"><h2>Your latest requests</h2><button class="btn" data-open-scope="mine">View all</button></div>${d.recent_requests.length?`<div class="personal-request-grid">${d.recent_requests.map(requestCard).join('')}</div>`:'<section class="card"><p class="muted">No blood requests yet. Start by finding blood above.</p></section>'}</section><p class="small muted">One personal account works for seeking and donating. Hospital screening and donation intervals still apply.</p>`;
+                target.innerHTML=`<section class="personal-welcome"><div class="eyebrow">Your BloodBridge</div><h1>Hello, ${escape(user?.name||'there')}.</h1><p class="muted">Find the blood you need. Help when you can.</p></section><div class="personal-paths"><section class="card personal-path need-path"><span class="path-symbol" aria-hidden="true">+</span><div><span class="eyebrow">I need blood</span><h2>Find help, faster.</h2><p class="muted">Search donors and hospital stock by blood group and area.</p></div><a class="btn primary" href="../../search.php">Find blood</a></section><section class="card personal-path give-path"><span class="path-symbol" aria-hidden="true">♡</span><div><span class="eyebrow">I want to donate</span><h2>Be someone's match.</h2><p class="muted">${escape(d.donation_hint)}</p></div>${d.can_offer?'<button class="btn primary" data-open-scope="matching">View matching requests</button>':d.active_donations?'<button class="btn" data-open-scope="donating">View my donation</button>':'<button class="btn" data-go="health">Check donation readiness</button>'}</section></div><div class="personal-summary" aria-label="Your live summary"><div><strong>${Number(d.active_requests)}</strong><span>Active blood requests</span></div><div><strong>${Number(d.active_donations)}</strong><span>Current donations</span></div><div><strong class="readiness-label">${escape(d.donor_status)}</strong><span>Donation readiness</span></div></div><section class="personal-recent"><div class="row between"><h2>Your latest requests</h2><button class="btn" data-open-scope="mine">View all</button></div>${d.recent_requests.length?`<div class="personal-request-grid">${d.recent_requests.map(requestCard).join('')}</div>`:'<section class="card"><p class="muted">No blood requests yet. Start by finding blood above.</p></section>'}</section><p class="small muted">One personal account works for seeking and donating. Hospital screening and donation intervals still apply.</p>`;
             }catch(error){if(current===generation&&['seeker','donor'].includes(screen))target.innerHTML=`<section class="card"><h1>Your workspace is unavailable</h1><p role="alert">${escape(error.message)}</p><button class="btn" data-personal-retry>Try again</button></section>`;}
         }
         async function loadRequests() {
@@ -223,8 +223,8 @@ if (new URLSearchParams(location.search).get('live') === '1') {
         function notificationList(result){
             const count=Number(result.unread_count)||0;
             const rows=result.data.map(n=>({...n,...notificationText(n)})).map(n=>`<article class="record">
-                <div class="row between"><h3>${escape(n.title)}</h3><span class="pill">${n.read_at?'পড়া হয়েছে':'নতুন'}</span></div>
-                <p>${escape(n.message)}</p><p class="small muted">${escape(n.created_at)}</p>
+                <div class="row between"><h3 data-ui-label>${escape(n.title)}</h3><span class="pill">${n.read_at?'পড়া হয়েছে':'নতুন'}</span></div>
+                <p data-ui-label>${escape(n.message)}</p><p class="small muted">${escape(n.created_at)}</p>
                 <div class="row">${activityLink(n.link)}
                 ${n.read_at?'':`<button class="btn" data-live-read="${Number(n.id)}">পড়েছি</button>`}</div>
             </article>`).join('');
@@ -240,7 +240,7 @@ if (new URLSearchParams(location.search).get('live') === '1') {
             const entries=rows.map(d=>`<article class="record">
                 <div class="row"><div class="blood">${escape(d.blood_group)}</div>
                 <div><h3>${escape(d.donation_date)} · ${Number(d.units)} ইউনিট</h3>
-                <p class="muted">${escape(d.hospital_name||'রক্তের অনুরোধ থেকে')}</p></div></div>
+                <p class="muted" ${d.hospital_name?'data-user-text':'data-ui-label'}>${escape(d.hospital_name||'রক্তের অনুরোধ থেকে')}</p></div></div>
                 ${d.request_id?activityLink('request_edit.php?id='+Number(d.request_id)):''}
             </article>`).join('');
             return `<h1>রক্তদানের ইতিহাস</h1>
@@ -251,7 +251,6 @@ if (new URLSearchParams(location.search).get('live') === '1') {
         async function loadActivity(kind){
             const target=app.querySelector('.main');
             if(!target)return;
-            document.documentElement.lang='bn';
             banner.textContent=kind==='alerts'?'আপনার বার্তা':'রক্তদানের তথ্য';
             target.textContent='তথ্য আসছে…';
             const current=++generation;

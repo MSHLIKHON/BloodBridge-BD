@@ -55,7 +55,6 @@
         if(!footer){
             footer=document.createElement('footer');
             footer.className='app-footer bb-footer';
-            footer.lang='bn';
             renderFooter(footer);
             app.append(footer);
             app.classList.remove("footer-visible");

@@ -43,7 +43,7 @@
         <section class="card">
             <details><summary>কোন হাসপাতাল আমার রিপোর্ট দেখতে পারে? · ${shared.size}</summary>
                 <div class="disclosure-content">
-                ${data.shares.map(h=>`<article class="record"><div class="row between"><span>${safe(h.name)}</span><button class="btn" data-revoke-health="${Number(h.id)}">অনুমতি সরান</button></div></article>`).join('')||'<p>এখন কোনো হাসপাতালকে অনুমতি দেওয়া নেই।</p>'}
+                ${data.shares.map(h=>`<article class="record"><div class="row between"><span data-user-text>${safe(h.name)}</span><button class="btn" data-revoke-health="${Number(h.id)}">অনুমতি সরান</button></div></article>`).join('')||'<p>এখন কোনো হাসপাতালকে অনুমতি দেওয়া নেই।</p>'}
                 ${choices.length?`<form id="live-health-grant">
                     <label>হাসপাতাল<select name="hospital_id" required><option value="">বেছে নিন</option>
                     ${choices.map(h=>`<option value="${Number(h.id)}">${safe(h.name)}</option>`).join('')}</select></label>
@@ -79,7 +79,7 @@
     const before=render;
     render=function(){
         before();
-        if(screen==='health'){document.documentElement.lang='bn';load();}
+        if(screen==='health'){load();}
     };
     async function save(control,body,message){
         if(control.disabled)return;

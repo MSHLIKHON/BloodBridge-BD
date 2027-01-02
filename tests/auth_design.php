@@ -15,6 +15,6 @@ $view=substr($source,strpos($source,'<!doctype html>'));
 $view=str_replace('__DIR__',var_export(realpath(__DIR__.'/..'),true),$view);
 $shownCode='123456';$errors=[];$successMessage=null;$email='design.qa@bloodbridge.test';
 ob_start();eval('?>'.$view);$html=ob_get_clean();
-auth_design_check(substr_count($html,'class="auth-site-footer"')===1,'OTP renders one footer');
+auth_design_check(substr_count($html,'class="bb-footer"')===1,'OTP renders one footer');
 auth_design_check(str_contains($html,'autocomplete="one-time-code"')&&str_contains($html,'inputmode="numeric"'),'OTP retains accessible code input');
 auth_design_check(str_contains($html,'Demo OTP')&&str_contains($html,'123456'),'Demo verification remains clearly labeled');

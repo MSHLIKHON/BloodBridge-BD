@@ -6,3 +6,5 @@
 <meta name="apple-mobile-web-app-title" content="BloodBridge">
 <link rel="apple-touch-icon" href="assets/icons/app-180.png?v=2">
 <script defer src="assets/js/install-app.js?v=1"></script>
+<link rel="stylesheet" href="assets/css/language.css?v=3">
+<script defer src="assets/js/language.js?v=4"></script>

@@ -1,4 +1,4 @@
-<footer class="bb-footer" lang="bn">
+<footer class="bb-footer">
     <div class="bb-footer-content">
         <a class="bb-footer-brand" href="index.php">
             <img class="bb-symbol" src="assets/icons/app-192.png" width="40" height="40" alt="">
